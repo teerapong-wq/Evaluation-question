@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Guide & Evaluation - คู่มือสัมภาษณ์งาน 11 มิติ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Radar Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        /* Print Styles */
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; }
+            .shadow-sm, .shadow-md, .shadow-lg { box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Brand & Mobile Menu -->
+            <div class="flex items-center gap-3">
+                <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+                <div class="bg-brand-600 text-white p-2 rounded-xl shadow-sm">
+                    <i data-lucide="clipboard-check" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-heading font-bold text-lg sm:text-xl text-slate-900 leading-tight">TalentPulse <span class="text-brand-600">Interview</span></h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">ระบบคำถามสัมภาษณ์ & ประเมินศักยภาพ 11 มิติ</p>
+                </div>
+            </div>
+
+            <!-- Candidate Info Inputs (Desktop) -->
+            <div class="hidden md:flex items-center gap-2 flex-1 max-w-2xl mx-4">
+                <div class="relative flex-1">
+                    <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="candidate-name" placeholder="ชื่อ-นามสกุล ผู้สมัคร..." 
+                        class="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                </div>
+                <div class="relative flex-1">
+                    <i data-lucide="briefcase" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="candidate-role" placeholder="ตำแหน่งที่สมัคร..." 
+                        class="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                </div>
+                <div class="relative flex-1 hidden xl:block">
+                    <i data-lucide="user-check" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="interviewer-name" placeholder="ชื่อผู้สัมภาษณ์..." 
+                        class="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2">
+                <button onclick="generateQuickSet()" title="สุ่มคำถามแนะนำหัวข้อละ 1 ข้อ"
+                    class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">สุ่มคำถาม</span>
+                </button>
+                <button onclick="exportToCSV()" title="ดาวน์โหลดไฟล์ CSV เพื่อนำเข้า Google Sheets"
+                    class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Export CSV</span>
+                </button>
+                <button onclick="openSummaryModal()" 
+                    class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>สรุปผล</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Candidate Info Inputs (Mobile) -->
+        <div class="md:hidden px-4 pb-3 flex flex-wrap gap-2 border-t border-slate-100 pt-2 bg-slate-50">
+            <input type="text" id="candidate-name-mobile" placeholder="ชื่อผู้สมัคร..." 
+                class="w-[calc(50%-0.25rem)] px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <input type="text" id="candidate-role-mobile" placeholder="ตำแหน่ง..." 
+                class="w-[calc(50%-0.25rem)] px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <input type="text" id="interviewer-name-mobile" placeholder="ชื่อผู้สัมภาษณ์ (ถ้ามี)..." 
+                class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
+        
+        <!-- Left Sidebar: 11 Competencies Navigation -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-80 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:block transition-transform duration-200 ease-in-out flex flex-col h-full lg:h-[calc(100vh-4rem)] lg:sticky lg:top-16 no-print">
+            <!-- Sidebar Header & Search -->
+            <div class="p-4 border-b border-slate-100">
+                <div class="flex items-center justify-between lg:hidden mb-3">
+                    <span class="font-heading font-bold text-slate-800">หัวข้อการประเมิน (11 มิติ)</span>
+                    <button id="close-sidebar-btn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" placeholder="ค้นหาคำถาม หรือหัวข้อ..." 
+                        class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                </div>
+                
+                <!-- Filter Tabs -->
+                <div class="flex gap-1 mt-3 bg-slate-100 p-1 rounded-lg text-xs font-medium">
+                    <button onclick="setFilterMode('all')" id="filter-all" class="flex-1 py-1.5 rounded-md bg-white text-brand-600 shadow-sm transition">
+                        ทั้งหมด (11)
+                    </button>
+                    <button onclick="setFilterMode('pinned')" id="filter-pinned" class="flex-1 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1">
+                        <i data-lucide="star" class="w-3.5 h-3.5 text-amber-500 fill-amber-500"></i>
+                        ที่เลือกไว้ (<span id="pinned-count-badge">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Competency List -->
+            <div id="competency-list" class="flex-1 overflow-y-auto p-3 space-y-1">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Sidebar Footer: Reset Button -->
+            <div class="p-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
+                <span>บันทึกอัตโนมัติในเบราว์เซอร์</span>
+                <button onclick="confirmReset()" class="text-rose-600 hover:text-rose-700 font-medium flex items-center gap-1 px-2 py-1 rounded hover:bg-rose-50 transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> รีเซ็ตข้อมูล
+                </button>
+            </div>
+        </aside>
+
+        <!-- Overlay for Mobile Sidebar -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden no-print"></div>
+
+        <!-- Center Content: Questions & Notes -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto w-full no-print">
+            <div id="main-content-area">
+                <!-- Populated by JS -->
+            </div>
+        </main>
+
+        <!-- Right Panel: Real-time Scorecard & Radar Chart -->
+        <aside class="w-full lg:w-96 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 p-5 lg:h-[calc(100vh-4rem)] lg:sticky lg:top-16 overflow-y-auto no-print">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-heading font-bold text-base text-slate-800 flex items-center gap-2">
+                    <i data-lucide="bar-chart-2" class="w-5 h-5 text-brand-600"></i>
+                    ภาพรวมคะแนนประเมิน
+                </h2>
+                <span id="evaluated-progress" class="text-xs font-medium px-2.5 py-1 bg-brand-50 text-brand-700 rounded-full">
+                    ประเมินแล้ว 0/11
+                </span>
+            </div>
+
+            <!-- Overall Score Card -->
+            <div class="bg-gradient-to-br from-brand-600 to-indigo-800 rounded-2xl p-4 text-white shadow-md mb-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-indigo-100 text-xs font-medium uppercase tracking-wider">คะแนนเฉลี่ยรวม (เต็ม 5.0)</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span id="total-avg-score" class="font-heading text-4xl font-bold">0.0</span>
+                            <span id="total-grade-badge" class="text-xs px-2 py-0.5 rounded-full bg-white/20 text-white font-medium">รอการประเมิน</span>
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center">
+                        <i data-lucide="award" class="w-7 h-7 text-amber-300"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-white/15 flex justify-between text-xs text-indigo-100">
+                    <span>คะแนนรวม: <strong id="total-raw-score" class="text-white">0</strong> / 55</span>
+                    <span>คำถามที่เลือก: <strong id="summary-pinned-count" class="text-white">0</strong> ข้อ</span>
+                </div>
+            </div>
+
+            <!-- Radar Chart Container -->
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 mb-5">
+                <div class="relative h-64 w-full">
+                    <canvas id="competencyRadarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Quick Score Overview List -->
+            <div>
+                <h3 class="font-heading font-semibold text-xs text-slate-500 uppercase tracking-wider mb-3">สรุปคะแนนรายหัวข้อ</h3>
+                <div id="right-panel-scores" class="space-y-2">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Summary & Export Modal -->
+    <div id="summary-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 no-print">
+                <div class="flex items-center gap-2">
+                    <div class="p-2 bg-brand-100 text-brand-700 rounded-lg">
+                        <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-heading font-bold text-lg text-slate-900">รายงานสรุปผลการสัมภาษณ์</h3>
+                        <p class="text-xs text-slate-500">ตรวจสอบคะแนน บันทึก และคัดลอกเพื่อส่งต่อให้ทีม</p>
+                    </div>
+                </div>
+                <button onclick="closeSummaryModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/50">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Printable Area) -->
+            <div id="printable-report" class="p-6 overflow-y-auto flex-1 space-y-6">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-end gap-2.5 no-print">
+                <button onclick="closeSummaryModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200/70 rounded-xl transition">
+                    ปิดหน้าต่าง
+                </button>
+                <button onclick="window.print()" class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl shadow-sm transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>พิมพ์ / PDF</span>
+                </button>
+                <button onclick="exportToCSV()" class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span>Export CSV (Google Sheets)</span>
+                </button>
+                <button onclick="copySummaryReport()" class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>คัดลอกข้อความ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Reset Modal -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+            <div class="flex items-center gap-3 text-rose-600 mb-3">
+                <div class="p-2.5 bg-rose-100 rounded-full">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-heading font-bold text-lg text-slate-900">ยืนยันการล้างข้อมูลทั้งหมด?</h3>
+            </div>
+            <p class="text-sm text-slate-600 mb-6">
+                คะแนนการประเมิน บันทึกคำตอบ และคำถามที่เลือกไว้ทั้งหมดจะถูกลบออกเพื่อเริ่มสัมภาษณ์ผู้สมัครคนใหม่
+            </p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">ยกเลิก</button>
+                <button onclick="executeReset()" class="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">ล้างข้อมูลทั้งหมด</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden textarea for clipboard copy fallback -->
+    <textarea id="clipboard-helper" class="fixed -top-96 left-0 opacity-0 pointer-events-none"></textarea>
+
+    <script>
+        // ==========================================
+        // 1. DATABASE: 11 COMPETENCIES & 55 QUESTIONS
+        // ==========================================
+        const competenciesData = [
+            {
+                id: 'expertise',
+                title: '1. ความเชี่ยวชาญ',
+                enTitle: 'Expertise & Mastery',
+                shortTitle: 'ความเชี่ยวชาญ',
+                icon: 'award',
+                color: '#4f46e5',
+                description: 'ประเมินความรู้เชิงลึก ทักษะเฉพาะทาง ความสามารถในการแก้ปัญหาซับซ้อน และการพัฒนาตัวเองในสายอาชีพ',
+                questions: [
+                    {
+                        id: 'exp_1',
+                        q: 'เล่าถึงโปรเจกต์หรืองานที่ซับซ้อนที่สุดที่คุณเคยรับผิดชอบ คุณใช้ทักษะหรือความรู้เฉพาะทางอะไรในการแก้ปัญหาและทำให้สำเร็จ?',
+                        lookFor: 'สังเกตความลึกซึ้งของความรู้ทางเทคนิค (Technical Depth) ตรรกะในการวิเคราะห์ปัญหาเป็นขั้นตอน และผลลัพธ์ที่วัดผลได้จริง (ใช้หลัก STAR: Situation, Task, Action, Result)'
+                    },
+                    {
+                        id: 'exp_2',
+                        q: 'เมื่อต้องเจอกับปัญหาทางเทคนิคหรือหน้างานที่ไม่เคยเจอมาก่อน คุณมีกระบวนการสืบค้นและแก้ไขปัญหานั้นอย่างไร?',
+                        lookFor: 'ดูทักษะการแก้ปัญหาเฉพาะหน้า (Problem-solving framework) แหล่งข้อมูลที่ใช้อ้างอิง การตั้งสมมติฐาน และการทดลองแก้ไขอย่างเป็นระบบ ไม่ใช่การเดาสุ่ม'
+                    },
+                    {
+                        id: 'exp_3',
+                        q: 'คุณมีวิธีการอัปเดตความรู้หรือพัฒนาทักษะในสายอาชีพของคุณให้ทันสมัยอยู่เสมออย่างไร ยกตัวอย่างสิ่งที่เพิ่งเรียนรู้ใน 6 เดือนที่ผ่านมา?',
+                        lookFor: 'มองหาความกระหายใคร่รู้ (Continuous Learning) และที่สำคัญคือ "การนำความรู้ใหม่นั้นมาประยุกต์ใช้จริง" ในงาน ไม่ใช่แค่เรียนจบคอร์สเฉยๆ'
+                    },
+                    {
+                        id: 'exp_4',
+                        q: 'เล่าถึงเหตุการณ์ที่คุณต้องถ่ายทอดความรู้หรือสอนงานที่ซับซ้อนให้เพื่อนร่วมงานหรือคนต่างสายงานเข้าใจ คุณมีวิธีสื่อสารอย่างไร?',
+                        lookFor: 'คนที่มีความเชี่ยวชาญจริงมักจะอธิบายเรื่องยากให้เป็นเรื่องง่ายได้ (Simplify) สังเกตความใจเย็น การยกตัวอย่างเปรียบเทียบ และการเช็กความเข้าใจของผู้ฟัง'
+                    },
+                    {
+                        id: 'exp_5',
+                        q: 'เคยมีครั้งไหนไหมที่คุณตัดสินใจผิดพลาดในเรื่องที่เกี่ยวกับความเชี่ยวชาญของคุณ คุณรู้ตัวได้อย่างไรและแก้ไขสถานการณ์นั้นอย่างไร?',
+                        lookFor: 'ดูวุฒิภาวะทางวิชาชีพ การไม่ยึดติดกับอีโก้ ความรวดเร็วในการตรวจพบข้อผิดพลาด และแนวทางการป้องกันไม่ให้เกิดซ้ำในอนาคต'
+                    }
+                ]
+            },
+            {
+                id: 'commitment',
+                title: '2. ความมุ่งมั่น',
+                enTitle: 'Commitment & Grit',
+                shortTitle: 'ความมุ่งมั่น',
+                icon: 'flame',
+                color: '#ea580c',
+                description: 'ประเมินความกัดไม่ปล่อย ความอดทนต่อแรงกดดัน ความรับผิดชอบต่องานจนสำเร็จลุล่วงแม้เจออุปสรรค',
+                questions: [
+                    {
+                        id: 'com_1',
+                        q: 'เล่าถึงเป้าหมายที่ท้าทายที่สุดในชีวิตการทำงานที่คุณตั้งใจทำให้สำเร็จ แม้จะต้องเจอกับอุปสรรคหรือความเหนื่อยล้าอย่างหนัก?',
+                        lookFor: 'มองหาความกัดไม่ปล่อย (Grit) แรงผลักดันภายใน และความพยายามที่มากกว่ามาตรฐานทั่วไป (Extra Mile) เพื่อให้บรรลุเป้าหมายที่ตั้งไว้'
+                    },
+                    {
+                        id: 'com_2',
+                        q: 'เมื่อโปรเจกต์ที่ทำอยู่เกิดปัญหาติดขัดซ้ำแล้วซ้ำเล่าจนคนอื่นเริ่มท้อ อะไรคือสิ่งที่ทำให้คุณยังกัดฟันสู้ต่อจนจบ?',
+                        lookFor: 'ดูวิธีคิดเชิงบวก (Resilience) การจัดการกับความรู้สึกท้อแท้ และการปรับเปลี่ยนวิธีการทำงานแทนที่จะยอมแพ้หรือโทษปัจจัยภายนอก'
+                    },
+                    {
+                        id: 'com_3',
+                        q: 'ยกตัวอย่างงานที่คุณต้องรับผิดชอบภายใต้แรงกดดันหรือเดดไลน์ที่กระชั้นชิดมาก คุณจัดการกับความเครียดและรักษาคุณภาพงานอย่างไร?',
+                        lookFor: 'สังเกตการตั้งสติ การจัดลำดับความสำคัญ (Prioritization) การสื่อสารขอความช่วยเหลือเมื่อจำเป็น และความรับผิดชอบที่ไม่ทิ้งคุณภาพงานแม้เวลาจำกัด'
+                    },
+                    {
+                        id: 'com_4',
+                        q: 'เคยมีงานที่คุณได้รับมอบหมายซึ่งเป็นงานรูทีนที่จำเจแต่สำคัญมากไหม คุณรักษาความใส่ใจและมาตรฐานในการทำงานนั้นได้อย่างไร?',
+                        lookFor: 'ดูความมีวินัยในตัวเอง (Self-discipline) ความเข้าใจในคุณค่าของงานเบื้องหลัง และความสม่ำเสมอในการรักษามาตรฐานแม้ไม่มีคนคอยจับตามอง'
+                    },
+                    {
+                        id: 'com_5',
+                        q: 'เล่าถึงความล้มเหลวครั้งใหญ่ในการทำงาน คุณลุกขึ้นมาจากจุดนั้นและนำบทเรียนมาปรับใช้ในครั้งต่อไปอย่างไร?',
+                        lookFor: 'ดู Growth Mindset การยอมรับความล้มเหลวอย่างตรงไปตรงมา การถอดบทเรียน (Lesson Learned) และการฟื้นตัวกลับมาสร้างผลงานที่ดีกว่าเดิม'
+                    }
+                ]
+            },
+            {
+                id: 'compliance',
+                title: '3. การปฏิบัติตาม',
+                enTitle: 'Compliance & Discipline',
+                shortTitle: 'การปฏิบัติตาม',
+                icon: 'shield-check',
+                color: '#0d9488',
+                description: 'ประเมินความเคารพต่อกฎระเบียบ มาตรฐานความปลอดภัย ความรอบคอบ และจริยธรรมในการทำงาน',
+                questions: [
+                    {
+                        id: 'cmp_1',
+                        q: 'เล่าถึงเหตุการณ์ที่คุณต้องปฏิบัติตามกฎระเบียบหรือขั้นตอนการทำงาน (SOP) ที่เข้มงวด แม้ว่าวิธีลัดจะดูสะดวกและเร็วกว่ามากก็ตาม?',
+                        lookFor: 'มองหาความเข้าใจใน "เหตุผลเบื้องหลังกฎระเบียบ" (เช่น ความปลอดภัย ความถูกต้องทางบัญชี) และความซื่อสัตย์ต่อมาตรฐานแม้ไม่มีใครเห็น'
+                    },
+                    {
+                        id: 'cmp_2',
+                        q: 'หากคุณเห็นเพื่อนร่วมงานกำลังทำผิดกฎความปลอดภัยหรือขั้นตอนมาตรฐานของบริษัท คุณจะมีวิธีการจัดการหรือตักเตือนอย่างไร?',
+                        lookFor: 'ดูความกล้าหาญทางจริยธรรม (Moral Courage) ควบคู่กับศิลปะในการสื่อสารที่สร้างสรรค์ ไม่ใช่การจับผิดแต่เป็นการปกป้องเพื่อนร่วมงานและองค์กร'
+                    },
+                    {
+                        id: 'cmp_3',
+                        q: 'เมื่อต้องทำงานที่เกี่ยวข้องกับข้อมูลความลับของลูกค้าหรือบริษัท คุณมีวิธีป้องกันและรักษาความปลอดภัยของข้อมูลเหล่านั้นอย่างไร?',
+                        lookFor: 'สังเกตความตระหนักรู้เรื่อง Data Privacy / PDPA พฤติกรรมความรอบคอบในการจัดเก็บและส่งต่อข้อมูล และความน่าไว้วางใจ'
+                    },
+                    {
+                        id: 'cmp_4',
+                        q: 'เคยมีสถานการณ์ที่คุณไม่เห็นด้วยกับนโยบายหรือคำสั่งบางอย่างขององค์กรไหม คุณแสดงออกและปฏิบัติตัวอย่างไรในสถานการณ์นั้น?',
+                        lookFor: 'ดูวุฒิภาวะในการแสดงความคิดเห็นอย่างสร้างสรรค์ผ่านช่องทางที่เหมาะสม และการปฏิบัติตามมติส่วนรวมอย่างมืออาชีพ (Disagree and Commit)'
+                    },
+                    {
+                        id: 'cmp_5',
+                        q: 'คุณมีวิธีตรวจสอบความถูกต้องของงานตัวเองก่อนส่งมอบอย่างไร เพื่อป้องกันข้อผิดพลาดที่อาจละเมิดมาตรฐานที่กำหนดไว้?',
+                        lookFor: 'มองหาระบบการตรวจสอบคุณภาพ (Self-QC / Checklist) ความละเอียดรอบคอบ และความรับผิดชอบต่อความถูกต้องของผลงาน'
+                    }
+                ]
+            },
+            {
+                id: 'communication',
+                title: '4. การสื่อสาร',
+                enTitle: 'Communication',
+                shortTitle: 'การสื่อสาร',
+                icon: 'message-square',
+                color: '#0284c7',
+                description: 'ประเมินทักษะการถ่ายทอดข้อมูลให้ชัดเจน การรับฟังอย่างตั้งใจ การเจรจาต่อรอง และการสื่อสารในภาวะวิกฤต',
+                questions: [
+                    {
+                        id: 'comn_1',
+                        q: 'เล่าถึงสถานการณ์ที่คุณต้องสื่อสารเรื่องที่เข้าใจยากหรือมีรายละเอียดเยอะ ให้กับผู้บริหาร ลูกค้า หรือคนที่ไม่ถนัดในเรื่องนั้นฟัง?',
+                        lookFor: 'ดูความสามารถในการจับประเด็นสำคัญ (Key Takeaway) การปรับภาษาให้เหมาะกับกลุ่มผู้ฟัง และการตรวจสอบว่าผู้ฟังเข้าใจตรงกัน'
+                    },
+                    {
+                        id: 'comn_2',
+                        q: 'เคยเกิดความเข้าใจผิดในการสื่อสารระหว่างคุณกับเพื่อนร่วมงานหรือลูกค้าไหม เหตุการณ์นั้นเกิดจากอะไรและคุณแก้ไขอย่างไร?',
+                        lookFor: 'สังเกตการไม่กล่าวโทษอีกฝ่ายฝ่ายเดียว การทบทวนช่องโหว่ในการสื่อสารของตนเอง และการสร้างระบบยืนยันความเข้าใจ (เช่น สรุปเป็นลายลักษณ์อักษร)'
+                    },
+                    {
+                        id: 'comn_3',
+                        q: 'เมื่อคุณต้องแจ้งข่าวร้ายหรือปฏิเสธคำขอของลูกค้า/หัวหน้างาน คุณมีวิธีการพูดหรือเลือกใช้คำพูดอย่างไรเพื่อรักษาความสัมพันธ์ที่ดี?',
+                        lookFor: 'ดูความเห็นอกเห็นใจ (Empathy) ความสุภาพแต่ชัดเจน และการเสนอทางเลือกอื่น (Alternative Solutions) แทนที่จะปฏิเสธแบบปิดประตู'
+                    },
+                    {
+                        id: 'comn_4',
+                        q: 'คุณมีเทคนิคการฟังอย่างไรเพื่อให้แน่ใจว่าคุณเข้าใจความต้องการที่แท้จริงของคู่สนทนา ไม่ใช่แค่ฟังผ่านๆ?',
+                        lookFor: 'มองหาทักษะ Active Listening เช่น การทวนความ (Paraphrasing) การตั้งคำถามปลายเปิดเพื่อเจาะลึก และการไม่พูดแทรก'
+                    },
+                    {
+                        id: 'comn_5',
+                        q: 'เล่าถึงครั้งที่คุณต้องโน้มน้าวใจคนที่ไม่เห็นด้วยให้หันมาสนับสนุนไอเดียหรือแนวทางของคุณ คุณใช้วิธีการอย่างไร?',
+                        lookFor: 'ดูการใช้เหตุผล ข้อมูลอ้างอิง (Data-driven) การเข้าใจมุมมองและความกังวลของอีกฝ่าย และการเชื่อมโยงผลประโยชน์ร่วมกัน'
+                    }
+                ]
+            },
+            {
+                id: 'teamwork',
+                title: '5. การทำงานเป็นทีม',
+                enTitle: 'Teamwork & Collaboration',
+                shortTitle: 'ทำงานเป็นทีม',
+                icon: 'users',
+                color: '#16a34a',
+                description: 'ประเมินความร่วมมือ การเปิดใจยอมรับความแตกต่าง การจัดการความขัดแย้ง และการสนับสนุนเป้าหมายส่วนรวม',
+                questions: [
+                    {
+                        id: 'team_1',
+                        q: 'เล่าถึงประสบการณ์การทำงานร่วมกับเพื่อนร่วมทีมที่มีสไตล์การทำงานหรือทัศนคติแตกต่างจากคุณอย่างสุดขั้ว คุณปรับตัวอย่างไร?',
+                        lookFor: 'ดูการเปิดใจกว้าง (Open-mindedness) การเคารพความแตกต่าง การหาจุดกึ่งกลาง และการโฟกัสที่เป้าหมายของงานมากกว่าเรื่องส่วนตัว'
+                    },
+                    {
+                        id: 'team_2',
+                        q: 'เมื่อเกิดความขัดแย้งขึ้นภายในทีม คุณมักจะวางตัวอย่างไรและมีส่วนช่วยให้ทีมก้าวผ่านปัญหานั้นไปได้อย่างไร?',
+                        lookFor: 'สังเกตความเป็นผู้ใหญ่ทางอารมณ์ การรับฟังทั้งสองฝ่าย การไม่ผสมโรงนินทา และการเป็นตัวกลางไกล่เกลี่ยบนพื้นฐานของข้อเท็จจริง'
+                    },
+                    {
+                        id: 'team_3',
+                        q: 'ยกตัวอย่างเหตุการณ์ที่คุณยอมเสียสละเวลาหรือลดบทบาทส่วนตัวลง เพื่อช่วยเหลือเพื่อนร่วมทีมให้งานส่วนรวมเดินหน้าต่อไปได้?',
+                        lookFor: 'มองหาจิตวิญญาณของคำว่า "Team First" ความมีน้ำใจ และการมองเห็นความสำเร็จของทีมสำคัญกว่าการเด่นคนเดียว'
+                    },
+                    {
+                        id: 'team_4',
+                        q: 'คุณมีวิธีสร้างบรรยากาศที่ดีหรือให้กำลังใจเพื่อนร่วมทีมในช่วงเวลาที่งานหนักและตึงเครียดอย่างไร?',
+                        lookFor: 'ดูความใส่ใจคนรอบข้าง ความไวต่อความรู้สึกของทีม และการลงมือทำเล็กๆ น้อยๆ ที่ช่วยลดความกดดันของเพื่อนร่วมงาน'
+                    },
+                    {
+                        id: 'team_5',
+                        q: 'เล่าถึงโปรเจกต์ที่ประสบความสำเร็จเพราะการทำงานร่วมกันเป็นทีม อะไรคือปัจจัยสำคัญที่ทำให้ทีมนั้นเวิร์กมาก?',
+                        lookFor: 'สังเกตว่าผู้สมัครให้เครดิตเพื่อนร่วมทีมมากน้อยแค่ไหน และเข้าใจกลไกของการแบ่งหน้าที่ การสื่อสาร และความไว้ใจในทีมหรือไม่'
+                    }
+                ]
+            },
+            {
+                id: 'initiative',
+                title: '6. ความคิดริเริ่ม',
+                enTitle: 'Initiative & Innovation',
+                shortTitle: 'ความคิดริเริ่ม',
+                icon: 'lightbulb',
+                color: '#eab308',
+                description: 'ประเมินการคิดเชิงรุก การมองหาโอกาสปรับปรุงงาน การคิดนอกกรอบ และการกล้าลงมือทำสิ่งใหม่',
+                questions: [
+                    {
+                        id: 'init_1',
+                        q: 'เล่าถึงไอเดียหรือวิธีการทำงานใหม่ๆ ที่คุณเป็นคนริเริ่มเสนอและนำไปใช้จริง จนช่วยลดเวลา ลดต้นทุน หรือเพิ่มประสิทธิภาพงานได้?',
+                        lookFor: 'มองหาความเป็น Proactive ที่ไม่ได้แค่คิด แต่ "ลงมือผลักดันจนเกิดผลลัพธ์จริง" พร้อมตัวเลขหรือผลลัพธ์ที่ชัดเจน'
+                    },
+                    {
+                        id: 'init_2',
+                        q: 'เคยเห็นปัญหาหรือช่องโหว่ในการทำงานที่ไม่มีใครสั่งให้แก้ แต่คุณอาสาเข้าไปจัดการด้วยตัวเองไหม เล่าให้ฟังหน่อย?',
+                        lookFor: 'ดูความเป็นเจ้าของงาน (Ownership) ความช่างสังเกต และการไม่เพิกเฉยต่อปัญหาที่อยู่ตรงหน้าแม้ไม่ใช่หน้าที่โดยตรง'
+                    },
+                    {
+                        id: 'init_3',
+                        q: 'เมื่อต้องเจอกับโจทย์เดิมๆ ที่ทำตามวิธีเดิมแล้วไม่ได้ผล คุณมีวิธีคิดนอกกรอบเพื่อหาทางออกใหม่ๆ อย่างไร?',
+                        lookFor: 'สังเกตกระบวนการคิดสร้างสรรค์ การตั้งคำถามกับกรอบเดิมๆ การดึงไอเดียจากต่างวงการมาประยุกต์ใช้ และการกล้าทดลอง'
+                    },
+                    {
+                        id: 'init_4',
+                        q: 'เล่าถึงครั้งที่คุณนำเครื่องมือ เทคโนโลยี หรือ AI มาประยุกต์ใช้ในงานประจำวันเพื่อสร้างผลลัพธ์ที่ดีขึ้น?',
+                        lookFor: 'ดูความทันสมัย ความพร้อมในการปรับตัวเข้ากับเทคโนโลยีใหม่ๆ และความฉลาดในการใช้เครื่องมือทุ่นแรงเพื่อเพิ่มคุณภาพงาน'
+                    },
+                    {
+                        id: 'init_5',
+                        q: 'เคยเสนอไอเดียใหม่ๆ แล้วถูกปฏิเสธไหม คุณตอบสนองต่อคำปฏิเสธนั้นอย่างไรและทำอะไรต่อหลังจากนั้น?',
+                        lookFor: 'ดูความยืดหยุ่นทางความคิด การรับฟังเหตุผลที่ถูกปฏิเสธ การนำข้อติชมไปพัฒนาไอเดียต่อยอด ไม่ใช่การงอนหรือหยุดเสนอไอเดียอีกเลย'
+                    }
+                ]
+            },
+            {
+                id: 'playfulness',
+                title: '7. เล่นสนุกสนาน',
+                enTitle: 'Playfulness & Positive Energy',
+                shortTitle: 'เล่นสนุกสนาน',
+                icon: 'smile',
+                color: '#ec4899',
+                description: 'ประเมินอารมณ์ขัน พลังงานบวก การสร้างบรรยากาศผ่อนคลาย และการรักษาสมดุลความสนุกกับความเป็นมืออาชีพ',
+                questions: [
+                    {
+                        id: 'play_1',
+                        q: 'คุณมีวิธีสร้างสีสัน เสียงหัวเราะ หรือผ่อนคลายบรรยากาศที่ตึงเครียดในที่ทำงานอย่างไร?',
+                        lookFor: 'ดูอารมณ์ขันที่สร้างสรรค์ (Positive Humor) ที่ทำให้คนรอบข้างสบายใจ ไม่ใช่การล้อเลียนหรือสร้างความอึดอัดให้ผู้อื่น'
+                    },
+                    {
+                        id: 'play_2',
+                        q: 'เล่าถึงกิจกรรมสันทนาการหรือช่วงเวลาสนุกๆ กับเพื่อนร่วมงานที่คุณประทับใจและมีส่วนร่วมในการสร้างมันขึ้นมา?',
+                        lookFor: 'สังเกตความเป็นกันเอง การมีส่วนร่วมในวัฒนธรรมองค์กร และความสามารถในการเชื่อมโยงผู้คนเข้าด้วยกันผ่านกิจกรรม'
+                    },
+                    {
+                        id: 'play_3',
+                        q: 'เมื่อต้องทำงานที่ค่อนข้างเครียดหรือจริงจัง คุณมีวิธีเติมความสนุกหรือมุมมองเชิงบวกให้กับงานนั้นอย่างไรไม่ให้หมดไฟ?',
+                        lookFor: 'ดูทักษะ Gamification หรือการเปลี่ยนมุมมองต่อเรื่องยากให้กลายเป็นเรื่องท้าทายที่สนุก การดูแลสุขภาพใจของตัวเอง'
+                    },
+                    {
+                        id: 'play_4',
+                        q: 'คุณแบ่งสมดุลระหว่างความสนุกสนานเป็นกันเอง กับความเป็นมืออาชีพในเวลางานอย่างไรให้เหมาะสมกับกาลเทศะ?',
+                        lookFor: 'ข้อนี้สำคัญมาก: ดูวุฒิภาวะในการรู้จักกาละเทศะ (Context Awareness) รู้ว่าเวลาไหนควรเล่น เวลาไหนควรจริงจัง และไม่ทำให้งานเสีย'
+                    },
+                    {
+                        id: 'play_5',
+                        q: 'หากมีเพื่อนร่วมงานใหม่ที่ดูเกร็งและยังไม่กล้าเข้าสังคม คุณมีวิธีละลายพฤติกรรมให้เขารู้สึกผ่อนคลายและเป็นส่วนหนึ่งของทีมอย่างไร?',
+                        lookFor: 'มองหาความมีน้ำใจ ความเป็นมิตรที่เข้าถึงง่าย (Approachable) และความช่างสังเกตความรู้สึกของผู้อื่น'
+                    }
+                ]
+            },
+            {
+                id: 'ambition',
+                title: '8. ทะเยอทะยานฝัน',
+                enTitle: 'Ambition & Vision',
+                shortTitle: 'ทะเยอทะยานฝัน',
+                icon: 'rocket',
+                color: '#8b5cf6',
+                description: 'ประเมินเป้าหมายในอนาคต ความมุ่งมั่นที่จะเติบโต การกล้าออกจาก Comfort Zone และวิสัยทัศน์ในการพัฒนาตัวเอง',
+                questions: [
+                    {
+                        id: 'amb_1',
+                        q: 'เป้าหมายในสายอาชีพหรือภาพความสำเร็จที่คุณวาดฝันไว้ในอีก 3-5 ปีข้างหน้าคืออะไร และตอนนี้คุณกำลังทำอะไรเพื่อไปให้ถึงจุดนั้น?',
+                        lookFor: 'ดูความชัดเจนของเป้าหมาย และที่สำคัญคือ "แผนการลงมือทำในปัจจุบัน" ที่สอดคล้องกับความฝัน ไม่ใช่แค่ฝันลอยๆ'
+                    },
+                    {
+                        id: 'amb_2',
+                        q: 'เล่าถึงเป้าหมายใหญ่ที่คุณเคยตั้งไว้ซึ่งคนรอบข้างมองว่าเกินตัวหรือเป็นไปได้ยาก แต่คุณกล้าที่จะฝันและลงมือทำ?',
+                        lookFor: 'มองหาความกล้าคิดการใหญ่ (Think Big) ความเชื่อมั่นในศักยภาพตัวเอง และความพยายามในการพิสูจน์ให้เห็นผลลัพธ์'
+                    },
+                    {
+                        id: 'amb_3',
+                        q: 'คุณวัดความสำเร็จในการทำงานของตัวเองจากอะไร และอะไรคือแรงผลักดันที่ทำให้คุณไม่อยากหยุดอยู่แค่จุดที่สบาย (Comfort Zone)?',
+                        lookFor: 'ดูมาตรฐานส่วนตัวที่สูง (High Standards) และความกระหายในการพัฒนาตัวเองอย่างต่อเนื่อง'
+                    },
+                    {
+                        id: 'amb_4',
+                        q: 'หากได้รับโอกาสให้รับผิดชอบโปรเจกต์ที่ใหญ่กว่าตำแหน่งปัจจุบัน คุณจะเตรียมตัวและคว้าโอกาสนั้นไว้อย่างไร?',
+                        lookFor: 'สังเกตความพร้อมรับความท้าทาย ความกระตือรือร้นในการเรียนรู้สิ่งใหม่ และความรับผิดชอบที่พร้อมเติบโต'
+                    },
+                    {
+                        id: 'amb_5',
+                        q: 'คุณคาดหวังการเติบโตและโอกาสอะไรจากองค์กรของเราที่จะช่วยผลักดันให้ความฝันของคุณเป็นจริง?',
+                        lookFor: 'ดูความสอดคล้อง (Alignment) ระหว่างเป้าหมายของผู้สมัครกับทิศทางและโอกาสที่บริษัทสามารถมอบให้ได้จริง'
+                    }
+                ]
+            },
+            {
+                id: 'sincerity',
+                title: '9. จริงใจ',
+                enTitle: 'Sincerity & Integrity',
+                shortTitle: 'จริงใจ',
+                icon: 'heart-handshake',
+                color: '#e11d48',
+                description: 'ประเมินความซื่อสัตย์ ความโปร่งใส การยอมรับผิดตรงไปตรงมา และการสร้างความไว้วางใจในทีม',
+                questions: [
+                    {
+                        id: 'sin_1',
+                        q: 'เล่าถึงเหตุการณ์ที่คุณทำผิดพลาดในงานและไม่มีใครรู้ แต่คุณเลือกที่จะยอมรับผิดตรงๆ ทั้งที่อาจส่งผลเสียต่อตัวคุณเอง?',
+                        lookFor: 'วัดความซื่อสัตย์สุจริต (Integrity) ความกล้ารับผิดชอบต่อการกระทำของตนเอง และการยึดมั่นในความถูกต้องมากกว่าการเอาตัวรอด'
+                    },
+                    {
+                        id: 'sin_2',
+                        q: 'เมื่อคุณต้องให้ Feedback เชิงลบหรือคำติชมที่ตรงไปตรงมากับเพื่อนร่วมงาน คุณทำอย่างไรให้เขารู้สึกถึงความหวังดีและความจริงใจ?',
+                        lookFor: 'ดูทักษะ Radical Candor คือการพูดความจริงอย่างตรงไปตรงมาบนพื้นฐานของความปรารถนาดี (Care Personally, Challenge Directly)'
+                    },
+                    {
+                        id: 'sin_3',
+                        q: 'เคยอยู่ในสถานการณ์ที่ต้องเลือกระหว่างการพูดเอาใจผู้ใหญ่/ลูกค้า กับการพูดความจริงที่อาจไม่น่าฟังไหม คุณเลือกทำอย่างไร?',
+                        lookFor: 'มองหาความกล้าที่จะพูดความจริงเพื่อผลประโยชน์สูงสุดของงานและองค์กร แม้จะต้องเสี่ยงกับการไม่ถูกใจในระยะสั้น'
+                    },
+                    {
+                        id: 'sin_4',
+                        q: 'คุณสร้างความไว้วางใจ (Trust) ให้เกิดขึ้นกับเพื่อนร่วมงาน หัวหน้า และลูกค้าได้อย่างไรในชีวิตประจำวัน?',
+                        lookFor: 'ดูความสม่ำเสมอระหว่างคำพูดและการกระทำ (Walk the Talk) การรักษาคำพูด และการปฏิบัติต่อผู้อื่นอย่างเท่าเทียม'
+                    },
+                    {
+                        id: 'sin_5',
+                        q: 'เล่าถึงครั้งที่คุณไม่สามารถรักษาสัญญาหรือทำตามที่รับปากไว้ได้ เนื่องจากเหตุสุดวิสัย คุณจัดการและสื่อสารกับอีกฝ่ายอย่างไร?',
+                        lookFor: 'ดูความรับผิดชอบ การแจ้งล่วงหน้าอย่างโปร่งใสโดยไม่แก้ตัว และการเสนอแนวทางชดเชยหรือแก้ไขผลกระทบที่เกิดขึ้น'
+                    }
+                ]
+            },
+            {
+                id: 'inspiration',
+                title: '10. เปี่ยมด้วยแรงบันดาล',
+                enTitle: 'Inspiration & Passion',
+                shortTitle: 'แรงบันดาลใจ',
+                icon: 'sparkles',
+                color: '#f59e0b',
+                description: 'ประเมินความหลงใหลในงาน พลังงานบวก การสร้างแรงจูงใจให้ผู้อื่น และการมองเห็นคุณค่าในสิ่งที่ทำ',
+                questions: [
+                    {
+                        id: 'ins_1',
+                        q: 'อะไรคือสิ่งที่ทำให้คุณตื่นเต้นและรู้สึกมีพลังในการทำงานทุกเช้า และคุณส่งต่อพลังบวกนั้นให้คนรอบข้างอย่างไร?',
+                        lookFor: 'สังเกตแววตา น้ำเสียง และความกระตือรือร้น (Intrinsic Motivation) เวลาพูดถึงสิ่งที่ตัวเองรักและให้คุณค่า'
+                    },
+                    {
+                        id: 'ins_2',
+                        q: 'เล่าถึงเหตุการณ์ที่คุณสามารถจุดประกายหรือสร้างแรงบันดาลใจให้เพื่อนร่วมงานที่กำลังหมดไฟ กลับมามีกำลังใจทำงานอีกครั้ง?',
+                        lookFor: 'ดูความเป็นผู้นำทางความคิด ความสามารถในการรับฟังและสะท้อนคุณค่าของงานให้เพื่อนร่วมทีมเห็น'
+                    },
+                    {
+                        id: 'ins_3',
+                        q: 'ใครหรืออะไรคือต้นแบบแรงบันดาลใจในการทำงานของคุณ และคุณนำแนวคิดนั้นมาปรับใช้กับตัวเองอย่างไร?',
+                        lookFor: 'มองหาแก่นความคิดและคุณค่าที่ผู้สมัครยึดถือ (Core Values) สะท้อนถึงตัวตนและทิศทางการพัฒนาตัวเอง'
+                    },
+                    {
+                        id: 'ins_4',
+                        q: 'เมื่อต้องเจอกับความเปลี่ยนแปลงครั้งใหญ่ในองค์กร คุณปรับทัศนคติตัวเองอย่างไรให้มองเห็นโอกาสแทนที่จะมองเห็นแต่อุปสรรค?',
+                        lookFor: 'ดูความยืดหยุ่นทางทัศนคติ (Adaptability) และการมองโลกในแง่ดีบนพื้นฐานความเป็นจริง'
+                    },
+                    {
+                        id: 'ins_5',
+                        q: 'งานแบบไหนหรือความสำเร็จแบบไหนที่ทำเสร็จแล้วคุณรู้สึกภูมิใจและอิ่มเอมใจที่สุดในชีวิตการทำงาน?',
+                        lookFor: 'ดูว่า "ตัวกระตุ้นความสุข" ของผู้สมัครตรงกับลักษณะงานและวัฒนธรรมขององค์กรเราหรือไม่'
+                    }
+                ]
+            },
+            {
+                id: 'punctuality',
+                title: '11. ตรงเวลา',
+                enTitle: 'Punctuality & Time Management',
+                shortTitle: 'ตรงเวลา',
+                icon: 'clock',
+                color: '#2563eb',
+                description: 'ประเมินวินัยเรื่องเวลา การวางแผนจัดลำดับความสำคัญ การบริหารเดดไลน์ และการเคารพเวลาของผู้อื่น',
+                questions: [
+                    {
+                        id: 'pun_1',
+                        q: 'คุณมีระบบการวางแผนและจัดลำดับความสำคัญของงานในแต่ละวันอย่างไร เพื่อให้ส่งงานได้ตรงตามกำหนดเวลาเสมอ?',
+                        lookFor: 'มองหาเครื่องมือหรือวิธีการจัดการเวลาที่เป็นรูปธรรม (เช่น Time Blocking, To-do list, Eisenhower Matrix) ไม่ใช่แค่การจำเอาเอง'
+                    },
+                    {
+                        id: 'pun_2',
+                        q: 'เล่าถึงสถานการณ์ที่มีงานด่วนแทรกเข้ามาพร้อมกันหลายอย่าง จนเสี่ยงที่จะส่งงานไม่ทันเดดไลน์ คุณบริหารจัดการอย่างไร?',
+                        lookFor: 'ดูทักษะการเจรจาต่อรองเรื่องเวลา (Expectation Management) การจัดลำดับความเร่งด่วน และการสื่อสารล่วงหน้าก่อนถึงกำหนดส่ง'
+                    },
+                    {
+                        id: 'pun_3',
+                        q: 'เคยมีเหตุการณ์สุดวิสัยที่ทำให้คุณกำลังจะไปสายหรือส่งงานช้ากว่ากำหนดไหม คุณแก้ไขปัญหาเฉพาะหน้าและแจ้งผู้เกี่ยวข้องอย่างไร?',
+                        lookFor: 'สังเกตความรับผิดชอบและการเคารพเวลาผู้อื่น การแจ้งให้ทราบทันทีที่รู้ตัว (Proactive Communication) พร้อมระบุเวลาใหม่ที่แน่นอน'
+                    },
+                    {
+                        id: 'pun_4',
+                        q: 'คุณบริหารเวลาในการประชุมหรือการทำงานร่วมกับผู้อื่นอย่างไร เพื่อไม่ให้เสียเวลาของทั้งตัวเองและคนอื่น?',
+                        lookFor: 'ดูการเตรียมตัวก่อนเข้าประชุม การรักษาเวลาเริ่ม-เลิก และความเคารพในตารางเวลาของเพื่อนร่วมทีม'
+                    },
+                    {
+                        id: 'pun_5',
+                        q: 'เมื่อต้องประเมินระยะเวลาในการทำงานโปรเจกต์ใหม่ คุณมีวิธีเผื่อเวลา (Buffer) อย่างไรไม่ให้เกิดความล่าช้าในภายหลัง?',
+                        lookFor: 'มองหาประสบการณ์และความรอบคอบในการประเมินความเสี่ยง (Risk Assessment) เพื่อป้องกันปัญหาคอขวดในกระบวนการทำงาน'
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE MANAGEMENT
+        // ==========================================
+        let radarChartInstance = null;
+
+        let state = {
+            activeCompId: 'expertise',
+            filterMode: 'all', // 'all' or 'pinned'
+            searchQuery: '',
+            candidateName: '',
+            candidateRole: '',
+            interviewerName: '',
+            scores: {}, // { expertise: 4, commitment: 5, ... }
+            notes: {},  // { exp_1: "ตอบได้ดี...", ... }
+            pinned: {}, // { exp_1: true, ... }
+            openIndicators: {} // { exp_1: true, ... }
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('talentPulseInterviewState');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.error('Failed to load state from localStorage:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('talentPulseInterviewState', JSON.stringify(state));
+            } catch (e) {
+                console.error('Failed to save state to localStorage:', e);
+            }
+        }
+
+        // ==========================================
+        // 3. UI RENDERING FUNCTIONS
+        // ==========================================
+        function initApp() {
+            loadState();
+            
+            // Sync candidate & interviewer inputs
+            const nameInput = document.getElementById('candidate-name');
+            const roleInput = document.getElementById('candidate-role');
+            const interviewerInput = document.getElementById('interviewer-name');
+            const nameMobile = document.getElementById('candidate-name-mobile');
+            const roleMobile = document.getElementById('candidate-role-mobile');
+            const interviewerMobile = document.getElementById('interviewer-name-mobile');
+
+            nameInput.value = state.candidateName || '';
+            roleInput.value = state.candidateRole || '';
+            interviewerInput.value = state.interviewerName || '';
+            nameMobile.value = state.candidateName || '';
+            roleMobile.value = state.candidateRole || '';
+            interviewerMobile.value = state.interviewerName || '';
+
+            const handleNameChange = (val) => {
+                state.candidateName = val;
+                nameInput.value = val;
+                nameMobile.value = val;
+                saveState();
+            };
+
+            const handleRoleChange = (val) => {
+                state.candidateRole = val;
+                roleInput.value = val;
+                roleMobile.value = val;
+                saveState();
+            };
+
+            const handleInterviewerChange = (val) => {
+                state.interviewerName = val;
+                interviewerInput.value = val;
+                interviewerMobile.value = val;
+                saveState();
+            };
+
+            nameInput.addEventListener('input', (e) => handleNameChange(e.target.value));
+            nameMobile.addEventListener('input', (e) => handleNameChange(e.target.value));
+            roleInput.addEventListener('input', (e) => handleRoleChange(e.target.value));
+            roleMobile.addEventListener('input', (e) => handleRoleChange(e.target.value));
+            interviewerInput.addEventListener('input', (e) => handleInterviewerChange(e.target.value));
+            interviewerMobile.addEventListener('input', (e) => handleInterviewerChange(e.target.value));
+
+            // Search input listener
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim().toLowerCase();
+                renderAll();
+            });
+
+            // Mobile sidebar toggles
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.remove('-translate-x-full');
+                document.getElementById('sidebar-overlay').classList.remove('hidden');
+            });
+            const closeSidebar = () => {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebar-overlay').classList.add('hidden');
+            };
+            document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
+            document.getElementById('sidebar-overlay').addEventListener('click', closeSidebar);
+
+            initRadarChart();
+            renderAll();
+        }
+
+        function renderAll() {
+            renderSidebar();
+            renderMainContent();
+            renderRightPanel();
+            updateRadarChart();
+            lucide.createIcons();
+        }
+
+        function setActiveCompetency(id) {
+            state.activeCompId = id;
+            saveState();
+            renderAll();
+            // Close mobile sidebar if open
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.add('hidden');
+            // Scroll main content to top smoothly
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setFilterMode(mode) {
+            state.filterMode = mode;
+            const btnAll = document.getElementById('filter-all');
+            const btnPinned = document.getElementById('filter-pinned');
+            
+            if (mode === 'all') {
+                btnAll.className = 'flex-1 py-1.5 rounded-md bg-white text-brand-600 shadow-sm transition';
+                btnPinned.className = 'flex-1 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1';
+            } else {
+                btnPinned.className = 'flex-1 py-1.5 rounded-md bg-white text-brand-600 shadow-sm transition flex items-center justify-center gap-1';
+                btnAll.className = 'flex-1 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition';
+            }
+            renderAll();
+        }
+
+        function renderSidebar() {
+            const listEl = document.getElementById('competency-list');
+            const totalPinned = Object.values(state.pinned).filter(Boolean).length;
+            document.getElementById('pinned-count-badge').textContent = totalPinned;
+
+            let html = '';
+            competenciesData.forEach(comp => {
+                const isActive = comp.id === state.activeCompId;
+                const score = state.scores[comp.id] || 0;
+                const pinnedInComp = comp.questions.filter(q => state.pinned[q.id]).length;
+                
+                // Search filter check
+                const matchesSearch = !state.searchQuery || 
+                    comp.title.toLowerCase().includes(state.searchQuery) ||
+                    comp.enTitle.toLowerCase().includes(state.searchQuery) ||
+                    comp.questions.some(q => q.q.toLowerCase().includes(state.searchQuery));
+
+                if (!matchesSearch) return;
+                if (state.filterMode === 'pinned' && pinnedInComp === 0) return;
+
+                let scoreBadge = '';
+                if (score > 0) {
+                    const badgeColor = score >= 4 ? 'bg-emerald-100 text-emerald-700' : score === 3 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700';
+                    scoreBadge = `<span class="text-xs font-bold px-2 py-0.5 rounded-md ${badgeColor}">${score}/5</span>`;
+                } else {
+                    scoreBadge = `<span class="text-xs text-slate-400 px-1.5">-</span>`;
+                }
+
+                html += `
+                    <button onclick="setActiveCompetency('${comp.id}')" 
+                        class="w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition ${isActive ? 'bg-brand-50 text-brand-900 font-semibold ring-1 ring-brand-200' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isActive ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500'}">
+                                <i data-lucide="${comp.icon}" class="w-4 h-4"></i>
+                            </div>
+                            <div class="truncate">
+                                <div class="text-sm truncate">${comp.title}</div>
+                                <div class="text-[11px] text-slate-400 truncate flex items-center gap-1.5">
+                                    <span>${comp.enTitle}</span>
+                                    ${pinnedInComp > 0 ? `<span class="inline-flex items-center text-amber-600 font-medium">• ★${pinnedInComp}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="shrink-0">
+                            ${scoreBadge}
+                        </div>
+                    </button>
+                `;
+            });
+
+            if (!html) {
+                html = `
+                    <div class="text-center py-8 px-4">
+                        <p class="text-sm text-slate-500">ไม่พบหัวข้อหรือคำถามที่ตรงกับเงื่อนไข</p>
+                        <button onclick="resetFilters()" class="mt-2 text-xs text-brand-600 hover:underline">แสดงทั้งหมด</button>
+                    </div>
+                `;
+            }
+
+            listEl.innerHTML = html;
+        }
+
+        function resetFilters() {
+            state.searchQuery = '';
+            document.getElementById('search-input').value = '';
+            setFilterMode('all');
+        }
+
+        function renderMainContent() {
+            const container = document.getElementById('main-content-area');
+            
+            // If filterMode is 'pinned' or searchQuery is active, we can either show active competency or filtered view
+            const comp = competenciesData.find(c => c.id === state.activeCompId) || competenciesData[0];
+            const currentScore = state.scores[comp.id] || 0;
+            const currentIndex = competenciesData.findIndex(c => c.id === comp.id);
+            const prevComp = currentIndex > 0 ? competenciesData[currentIndex - 1] : null;
+            const nextComp = currentIndex < competenciesData.length - 1 ? competenciesData[currentIndex + 1] : null;
+
+            // Rating labels
+            const ratingLabels = {
+                1: '1 - ต้องปรับปรุงมาก (ไม่ผ่านเกณฑ์)',
+                2: '2 - ต่ำกว่ามาตรฐาน (ยังมีจุดอ่อนชัดเจน)',
+                3: '3 - ตามมาตรฐาน (ทำได้ตามเกณฑ์ที่คาดหวัง)',
+                4: '4 - ดีมาก (สูงกว่ามาตรฐานที่คาดหวัง)',
+                5: '5 - ยอดเยี่ยม / เป็นแบบอย่าง (โดดเด่นมาก)'
+            };
+
+            let questionsHtml = '';
+            let displayedQuestionsCount = 0;
+
+            comp.questions.forEach((item, idx) => {
+                // Filter questions if search or pinned filter is active
+                if (state.filterMode === 'pinned' && !state.pinned[item.id]) return;
+                if (state.searchQuery && !item.q.toLowerCase().includes(state.searchQuery) && !comp.title.toLowerCase().includes(state.searchQuery)) return;
+
+                displayedQuestionsCount++;
+                const isPinned = !!state.pinned[item.id];
+                const isIndicatorOpen = !!state.openIndicators[item.id];
+                const noteText = state.notes[item.id] || '';
+
+                questionsHtml += `
+                    <div class="bg-white rounded-2xl border ${isPinned ? 'border-amber-300 ring-1 ring-amber-200/60' : 'border-slate-200'} shadow-sm overflow-hidden transition-all">
+                        <div class="p-5">
+                            <!-- Question Header -->
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-start gap-3">
+                                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-brand-50 text-brand-700 font-heading font-bold text-sm shrink-0 mt-0.5">
+                                        Q${idx + 1}
+                                    </span>
+                                    <h3 class="font-heading font-semibold text-base sm:text-lg text-slate-900 leading-snug">
+                                        ${item.q}
+                                    </h3>
+                                </div>
+                                <button onclick="togglePinQuestion('${item.id}')" title="${isPinned ? 'นำออกจากรายการคำถามที่เลือก' : 'ปักหมุดคำถามนี้สำหรับใช้สัมภาษณ์'}"
+                                    class="p-2 rounded-xl border transition shrink-0 ${isPinned ? 'bg-amber-50 border-amber-200 text-amber-500' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-amber-500 hover:bg-amber-50/50'}">
+                                    <i data-lucide="star" class="w-4 h-4 ${isPinned ? 'fill-amber-400' : ''}"></i>
+                                </button>
+                            </div>
+
+                            <!-- Action Bar inside Question -->
+                            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                                <button onclick="toggleIndicator('${item.id}')" 
+                                    class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg transition ${isIndicatorOpen ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}">
+                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                    <span>สิ่งที่ควรมองหาในคำตอบ (Key Indicators)</span>
+                                    <i data-lucide="${isIndicatorOpen ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
+                                </button>
+
+                                ${noteText ? `<span class="text-xs text-emerald-600 font-medium flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> บันทึกคำตอบแล้ว</span>` : ''}
+                            </div>
+
+                            <!-- Key Indicators Drawer -->
+                            ${isIndicatorOpen ? `
+                                <div class="mt-3 p-3.5 bg-indigo-50/70 border border-indigo-100 rounded-xl text-sm text-indigo-950 flex items-start gap-2.5">
+                                    <i data-lucide="lightbulb" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <span class="font-semibold block text-xs uppercase tracking-wider text-indigo-700 mb-0.5">แนวทางสังเกตคำตอบผู้สมัคร:</span>
+                                        <p class="leading-relaxed">${item.lookFor}</p>
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <!-- Interviewer Notes Input -->
+                            <div class="mt-3">
+                                <label class="block text-xs font-medium text-slate-500 mb-1">บันทึกคำตอบ / ข้อสังเกตผู้สมัคร:</label>
+                                <textarea rows="2" placeholder="จดประเด็นสำคัญที่ผู้สมัครตอบ หรือตัวอย่างเหตุการณ์ (STAR)..."
+                                    oninput="updateNote('${item.id}', this.value)"
+                                    class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition resize-y">${noteText}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (displayedQuestionsCount === 0) {
+                questionsHtml = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+                        <p class="text-slate-500 text-sm">ไม่มีคำถามที่ตรงกับตัวกรองในหมวดนี้</p>
+                        <button onclick="resetFilters()" class="mt-3 px-4 py-1.5 text-xs font-medium bg-brand-50 text-brand-700 rounded-lg hover:bg-brand-100">ล้างตัวกรอง</button>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <!-- Competency Header Banner -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="${comp.icon}" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h2 class="font-heading font-bold text-xl sm:text-2xl text-slate-900">${comp.title}</h2>
+                                    <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${comp.enTitle}</span>
+                                </div>
+                                <p class="text-sm text-slate-600 mt-1">${comp.description}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scoring Bar for this Competency -->
+                    <div class="mt-5 pt-5 border-t border-slate-100 bg-slate-50/70 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 p-5 sm:px-6 rounded-b-2xl">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">ให้คะแนนประเมินในมิตินี้ (1 - 5 คะแนน)</span>
+                                <span class="text-sm font-medium ${currentScore > 0 ? 'text-brand-700' : 'text-slate-400'}">
+                                    ${currentScore > 0 ? ratingLabels[currentScore] : 'ยังไม่ได้ให้คะแนนในหัวข้อนี้'}
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                ${[1, 2, 3, 4, 5].map(num => {
+                                    const isSelected = currentScore === num;
+                                    let btnStyle = 'bg-white border-slate-200 text-slate-600 hover:border-brand-400 hover:text-brand-600';
+                                    if (isSelected) {
+                                        if (num >= 4) btnStyle = 'bg-emerald-600 border-emerald-600 text-white shadow-sm ring-2 ring-emerald-200';
+                                        else if (num === 3) btnStyle = 'bg-amber-500 border-amber-500 text-white shadow-sm ring-2 ring-amber-200';
+                                        else btnStyle = 'bg-rose-600 border-rose-600 text-white shadow-sm ring-2 ring-rose-200';
+                                    }
+                                    return `
+                                        <button onclick="setCompetencyScore('${comp.id}', ${num})"
+                                            class="w-10 h-10 rounded-xl border font-heading font-bold text-base transition transform active:scale-95 ${btnStyle}">
+                                            ${num}
+                                        </button>
+                                    `;
+                                }).join('')}
+                                ${currentScore > 0 ? `
+                                    <button onclick="setCompetencyScore('${comp.id}', 0)" title="ล้างคะแนน" class="ml-1 p-2 text-slate-400 hover:text-slate-600 rounded-lg">
+                                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questions List -->
+                <div class="space-y-4">
+                    ${questionsHtml}
+                </div>
+
+                <!-- Bottom Navigation (Prev / Next Competency) -->
+                <div class="mt-8 flex items-center justify-between gap-4 pt-4 border-t border-slate-200">
+                    ${prevComp ? `
+                        <button onclick="setActiveCompetency('${prevComp.id}')" class="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl shadow-sm transition">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <div class="text-left">
+                                <span class="text-[10px] text-slate-400 block">หัวข้อก่อนหน้า</span>
+                                <span>${prevComp.title}</span>
+                            </div>
+                        </button>
+                    ` : '<div></div>'}
+
+                    ${nextComp ? `
+                        <button onclick="setActiveCompetency('${nextComp.id}')" class="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition">
+                            <div class="text-right">
+                                <span class="text-[10px] text-indigo-200 block">หัวข้อถัดไป</span>
+                                <span>${nextComp.title}</span>
+                            </div>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    ` : `
+                        <button onclick="openSummaryModal()" class="flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                            <span>เสร็จสิ้น & ดูสรุปผล</span>
+                        </button>
+                    `}
+                </div>
+            `;
+        }
+
+        function renderRightPanel() {
+            const scoresContainer = document.getElementById('right-panel-scores');
+            let evaluatedCount = 0;
+            let rawSum = 0;
+            let html = '';
+
+            competenciesData.forEach(comp => {
+                const score = state.scores[comp.id] || 0;
+                if (score > 0) {
+                    evaluatedCount++;
+                    rawSum += score;
+                }
+
+                const percentage = (score / 5) * 100;
+                let barColor = 'bg-slate-200';
+                if (score >= 4) barColor = 'bg-emerald-500';
+                else if (score === 3) barColor = 'bg-amber-400';
+                else if (score > 0) barColor = 'bg-rose-500';
+
+                html += `
+                    <div onclick="setActiveCompetency('${comp.id}')" class="cursor-pointer group p-2 rounded-xl hover:bg-slate-50 transition">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-medium text-slate-700 group-hover:text-brand-600 transition truncate pr-2">${comp.title}</span>
+                            <span class="font-bold ${score > 0 ? 'text-slate-900' : 'text-slate-400'}">${score > 0 ? score + '.0' : '-'}</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} transition-all duration-300 rounded-full" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            scoresContainer.innerHTML = html;
+
+            // Update Summary Metrics
+            const avg = evaluatedCount > 0 ? (rawSum / evaluatedCount).toFixed(2) : '0.0';
+            document.getElementById('evaluated-progress').textContent = `ประเมินแล้ว ${evaluatedCount}/11`;
+            document.getElementById('total-avg-score').textContent = avg;
+            document.getElementById('total-raw-score').textContent = rawSum;
+            document.getElementById('summary-pinned-count').textContent = Object.values(state.pinned).filter(Boolean).length;
+
+            // Update Grade Badge
+            const gradeBadge = document.getElementById('total-grade-badge');
+            const numAvg = parseFloat(avg);
+            if (evaluatedCount === 0) {
+                gradeBadge.textContent = 'รอการประเมิน';
+                gradeBadge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-white/20 text-white font-medium';
+            } else if (numAvg >= 4.2) {
+                gradeBadge.textContent = 'แนะนำให้รับเข้าทำงาน (Strong Hire)';
+                gradeBadge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-400 text-emerald-950 font-bold';
+            } else if (numAvg >= 3.2) {
+                gradeBadge.textContent = 'ผ่านเกณฑ์มาตรฐาน (Hire)';
+                gradeBadge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-sky-300 text-sky-950 font-bold';
+            } else if (numAvg >= 2.5) {
+                gradeBadge.textContent = 'พิจารณาเพิ่มเติม (Hold)';
+                gradeBadge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-amber-300 text-amber-950 font-bold';
+            } else {
+                gradeBadge.textContent = 'ไม่ผ่านเกณฑ์ (No Hire)';
+                gradeBadge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-rose-400 text-rose-950 font-bold';
+            }
+        }
+
+        // ==========================================
+        // 4. INTERACTIVE ACTIONS
+        // ==========================================
+        function setCompetencyScore(compId, score) {
+            if (score === 0) {
+                delete state.scores[compId];
+            } else {
+                state.scores[compId] = score;
+            }
+            saveState();
+            renderAll();
+        }
+
+        function togglePinQuestion(qId) {
+            if (state.pinned[qId]) {
+                delete state.pinned[qId];
+                showToast('นำคำถามออกจากรายการที่เลือกแล้ว', 'info');
+            } else {
+                state.pinned[qId] = true;
+                showToast('ปักหมุดคำถามสำหรับใช้สัมภาษณ์แล้ว', 'success');
+            }
+            saveState();
+            renderAll();
+        }
+
+        function toggleIndicator(qId) {
+            state.openIndicators[qId] = !state.openIndicators[qId];
+            saveState();
+            renderMainContent();
+            lucide.createIcons();
+        }
+
+        function updateNote(qId, text) {
+            if (text.trim() === '') {
+                delete state.notes[qId];
+            } else {
+                state.notes[qId] = text;
+            }
+            saveState();
+            // Lightweight update without re-rendering textarea focus
+            renderSidebar();
+            lucide.createIcons();
+        }
+
+        function generateQuickSet() {
+            // Clear existing pins and randomly pick 1 question per competency (11 questions total)
+            state.pinned = {};
+            competenciesData.forEach(comp => {
+                const randomIndex = Math.floor(Math.random() * comp.questions.length);
+                const selectedQ = comp.questions[randomIndex];
+                state.pinned[selectedQ.id] = true;
+            });
+            saveState();
+            setFilterMode('pinned');
+            showToast('สุ่มชุดคำถามแนะนำครบทั้ง 11 หัวข้อ (11 ข้อ) เรียบร้อยแล้ว!', 'success');
+        }
+
+        // ==========================================
+        // 5. RADAR CHART (CHART.JS)
+        // ==========================================
+        function initRadarChart() {
+            const ctx = document.getElementById('competencyRadarChart').getContext('2d');
+            const labels = competenciesData.map(c => c.shortTitle);
+            const dataValues = competenciesData.map(c => state.scores[c.id] || 0);
+
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'คะแนนผู้สมัคร',
+                        data: dataValues,
+                        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                        borderColor: 'rgba(79, 70, 229, 0.9)',
+                        pointBackgroundColor: 'rgba(79, 70, 229, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(79, 70, 229, 1)',
+                        borderWidth: 2,
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 5,
+                            ticks: {
+                                stepSize: 1,
+                                display: false
+                            },
+                            pointLabels: {
+                                font: {
+                                    family: "'Sarabun', sans-serif",
+                                    size: 11,
+                                    weight: '600'
+                                },
+                                color: '#475569'
+                            },
+                            grid: {
+                                color: '#e2e8f0'
+                            },
+                            angleLines: {
+                                color: '#e2e8f0'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateRadarChart() {
+            if (!radarChartInstance) return;
+            radarChartInstance.data.datasets[0].data = competenciesData.map(c => state.scores[c.id] || 0);
+            radarChartInstance.update();
+        }
+
+        // ==========================================
+        // 6. SUMMARY REPORT & EXPORT
+        // ==========================================
+        function openSummaryModal() {
+            const reportContainer = document.getElementById('printable-report');
+            const candidateName = state.candidateName.trim() || 'ไม่ระบุชื่อผู้สมัคร';
+            const candidateRole = state.candidateRole.trim() || 'ไม่ระบุตำแหน่ง';
+            const interviewerName = state.interviewerName.trim() || 'ไม่ระบุผู้สัมภาษณ์';
+            const today = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            let evaluatedCount = 0;
+            let rawSum = 0;
+            const strengths = [];
+            const weaknesses = [];
+            let detailsHtml = '';
+
+            competenciesData.forEach(comp => {
+                const score = state.scores[comp.id] || 0;
+                if (score > 0) {
+                    evaluatedCount++;
+                    rawSum += score;
+                    if (score >= 4) strengths.push(`${comp.shortTitle} (${score}/5)`);
+                    if (score <= 2) weaknesses.push(`${comp.shortTitle} (${score}/5)`);
+                }
+
+                const compNotes = [];
+                comp.questions.forEach((q, idx) => {
+                    if (state.notes[q.id] && state.notes[q.id].trim()) {
+                        compNotes.push(`<div class="text-xs text-slate-600 mt-1 pl-3 border-l-2 border-brand-300"><strong class="text-slate-700">Q${idx + 1}:</strong> ${state.notes[q.id]}</div>`);
+                    }
+                });
+
+                let scoreBadgeClass = 'bg-slate-100 text-slate-500';
+                if (score >= 4) scoreBadgeClass = 'bg-emerald-100 text-emerald-700';
+                else if (score === 3) scoreBadgeClass = 'bg-amber-100 text-amber-700';
+                else if (score > 0) scoreBadgeClass = 'bg-rose-100 text-rose-700';
+
+                detailsHtml += `
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-heading font-semibold text-sm text-slate-800">${comp.title}</span>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-md ${scoreBadgeClass}">
+                                ${score > 0 ? score + ' / 5 คะแนน' : 'ยังไม่ประเมิน'}
+                            </span>
+                        </div>
+                        ${compNotes.length > 0 ? `<div class="mt-2 space-y-1.5">${compNotes.join('')}</div>` : '<p class="text-xs text-slate-400 mt-1">ไม่มีบันทึกเพิ่มเติม</p>'}
+                    </div>
+                `;
+            });
+
+            const avg = evaluatedCount > 0 ? (rawSum / evaluatedCount).toFixed(2) : '0.00';
+
+            reportContainer.innerHTML = `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Candidate Evaluation Report</span>
+                            <h2 class="font-heading font-bold text-xl text-slate-900 mt-0.5">${candidateName}</h2>
+                            <p class="text-sm text-slate-600">ตำแหน่ง: <strong>${candidateRole}</strong> • ผู้สัมภาษณ์: <strong>${interviewerName}</strong></p>
+                            <p class="text-xs text-slate-500 mt-0.5">วันที่ประเมิน: ${today}</p>
+                        </div>
+                        <div class="text-left sm:text-right bg-white px-4 py-3 rounded-xl border border-slate-200">
+                            <span class="text-xs text-slate-500 block">คะแนนเฉลี่ยรวม</span>
+                            <span class="font-heading font-bold text-2xl text-brand-600">${avg}</span> <span class="text-xs text-slate-400">/ 5.00</span>
+                            <span class="block text-[11px] text-slate-500 mt-0.5">ประเมินแล้ว ${evaluatedCount} จาก 11 มิติ</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-xs">
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
+                            <span class="font-bold text-emerald-800 block mb-1">จุดเด่นที่พบ (คะแนน 4-5):</span>
+                            <p class="text-emerald-900">${strengths.length > 0 ? strengths.join(', ') : 'ยังไม่มีข้อมูล'}</p>
+                        </div>
+                        <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3">
+                            <span class="font-bold text-rose-800 block mb-1">จุดที่ควรพัฒนา (คะแนน 1-2):</span>
+                            <p class="text-rose-900">${weaknesses.length > 0 ? weaknesses.join(', ') : 'ไม่มีจุดอ่อนที่ต่ำกว่าเกณฑ์'}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-heading font-bold text-sm text-slate-800 mb-3">รายละเอียดคะแนนและบันทึกการสัมภาษณ์รายหัวข้อ</h4>
+                    <div class="space-y-2.5">
+                        ${detailsHtml}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('summary-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeSummaryModal() {
+            document.getElementById('summary-modal').classList.add('hidden');
+        }
+
+        function copySummaryReport() {
+            const candidateName = state.candidateName.trim() || 'ไม่ระบุชื่อผู้สมัคร';
+            const candidateRole = state.candidateRole.trim() || 'ไม่ระบุตำแหน่ง';
+            const interviewerName = state.interviewerName.trim() || 'ไม่ระบุผู้สัมภาษณ์';
+            const today = new Date().toLocaleDateString('th-TH');
+
+            let evaluatedCount = 0;
+            let rawSum = 0;
+            competenciesData.forEach(c => {
+                if (state.scores[c.id]) {
+                    evaluatedCount++;
+                    rawSum += state.scores[c.id];
+                }
+            });
+            const avg = evaluatedCount > 0 ? (rawSum / evaluatedCount).toFixed(2) : '0.00';
+
+            let text = `📋 สรุปผลการสัมภาษณ์งาน (11 Core Competencies)\n`;
+            text += `ผู้สมัคร: ${candidateName} | ตำแหน่ง: ${candidateRole}\n`;
+            text += `ผู้สัมภาษณ์: ${interviewerName} | วันที่: ${today}\n`;
+            text += `คะแนนเฉลี่ย: ${avg}/5.00 (ประเมิน ${evaluatedCount}/11 หัวข้อ)\n`;
+            text += `----------------------------------------\n`;
+
+            competenciesData.forEach(comp => {
+                const s = state.scores[comp.id] || 0;
+                text += `${comp.title}: ${s > 0 ? s + '/5 คะแนน' : 'ยังไม่ประเมิน'}\n`;
+                comp.questions.forEach((q, idx) => {
+                    if (state.notes[q.id]) {
+                        text += `   - [Q${idx+1}] ${state.notes[q.id]}\n`;
+                    }
+                });
+            });
+
+            const helper = document.getElementById('clipboard-helper');
+            helper.value = text;
+            helper.select();
+            document.execCommand('copy');
+            showToast('คัดลอกสรุปผลการสัมภาษณ์ลงคลิปบอร์ดแล้ว!', 'success');
+        }
+
+        // Helper for safe CSV field escaping
+        function escapeCSV(value) {
+            if (value === null || value === undefined) return '""';
+            const str = String(value);
+            if (str.includes('"') || str.includes(',') || str.includes('\n') || str.includes('\r')) {
+                return `"${str.replace(/"/g, '""')}"`;
+            }
+            return `"${str}"`;
+        }
+
+        // Export Evaluation Data to UTF-8 BOM CSV for Google Sheets
+        function exportToCSV() {
+            const candidateName = state.candidateName.trim() || 'ไม่ระบุชื่อผู้สมัคร';
+            const candidateRole = state.candidateRole.trim() || 'ไม่ระบุตำแหน่ง';
+            const interviewerName = state.interviewerName.trim() || 'ไม่ระบุผู้สัมภาษณ์';
+            const now = new Date();
+            const displayDate = now.toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+            const fileDate = now.toISOString().slice(0, 10);
+
+            let evaluatedCount = 0;
+            let rawSum = 0;
+            competenciesData.forEach(c => {
+                if (state.scores[c.id]) {
+                    evaluatedCount++;
+                    rawSum += state.scores[c.id];
+                }
+            });
+            const avg = evaluatedCount > 0 ? (rawSum / evaluatedCount).toFixed(2) : '0.00';
+
+            const ratingLabels = {
+                1: '1 - ต้องปรับปรุงมาก',
+                2: '2 - ต่ำกว่ามาตรฐาน',
+                3: '3 - ตามมาตรฐาน',
+                4: '4 - ดีมาก',
+                5: '5 - ยอดเยี่ยม / เป็นแบบอย่าง'
+            };
+
+            const rows = [];
+
+            // Metadata Rows
+            rows.push(['แบบประเมินผลการสัมภาษณ์งาน (11 Core Competencies)']);
+            rows.push(['ชื่อผู้สมัคร (Candidate)', candidateName, 'ตำแหน่งที่สมัคร (Role)', candidateRole]);
+            rows.push(['ผู้สัมภาษณ์ (Interviewer)', interviewerName, 'วันที่สัมภาษณ์ (Date)', displayDate]);
+            rows.push(['คะแนนเฉลี่ยรวม (Average Score)', `${avg} / 5.00`, 'จำนวนหัวข้อที่ประเมิน', `${evaluatedCount} / 11 หัวข้อ`]);
+            rows.push([]); // Empty separator row
+
+            // Table Header
+            rows.push([
+                'ลำดับ (No.)',
+                'หัวข้อการประเมิน (Competency)',
+                'คะแนน (1-5)',
+                'ระดับผลการประเมิน (Rating Label)',
+                'สรุปจุดเด่น/บันทึกคำตอบ (Notes & Answers)'
+            ]);
+
+            // Table Rows for 11 Competencies
+            competenciesData.forEach((comp, index) => {
+                const score = state.scores[comp.id] || '';
+                const ratingText = score ? ratingLabels[score] : 'ยังไม่ประเมิน';
+                
+                // Combine all notes for this competency into a clean readable string
+                const compNotesList = [];
+                comp.questions.forEach((q, qIdx) => {
+                    const note = state.notes[q.id];
+                    if (note && note.trim()) {
+                        compNotesList.push(`[Q${qIdx + 1}: ${q.q}] ตอบ: ${note.trim()}`);
+                    }
+                });
+                const combinedNotes = compNotesList.length > 0 ? compNotesList.join('\n') : '-';
+
+                rows.push([
+                    index + 1,
+                    `${comp.shortTitle} (${comp.enTitle})`,
+                    score,
+                    ratingText,
+                    combinedNotes
+                ]);
+            });
+
+            // Convert rows to CSV string with UTF-8 BOM
+            const csvContent = '\uFEFF' + rows.map(row => row.map(escapeCSV).join(',')).join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            // Clean candidate name for filename
+            const safeCandidateName = state.candidateName.trim()
+                ? state.candidateName.trim().replace(/[\\/:*?"<>|]/g, '_')
+                : 'Candidate';
+            const fileName = `Interview_Evaluation_${safeCandidateName}_${fileDate}.csv`;
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', fileName);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('ดาวน์โหลดไฟล์ CSV สำเร็จ! สามารถอัปโหลดหรือเปิดใน Google Sheets ได้ทันที (File > Import)', 'success', 5000);
+        }
+
+        // ==========================================
+        // 7. RESET & NOTIFICATIONS
+        // ==========================================
+        function confirmReset() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function executeReset() {
+            state = {
+                activeCompId: 'expertise',
+                filterMode: 'all',
+                searchQuery: '',
+                candidateName: '',
+                candidateRole: '',
+                interviewerName: '',
+                scores: {},
+                notes: {},
+                pinned: {},
+                openIndicators: {}
+            };
+            saveState();
+            document.getElementById('candidate-name').value = '';
+            document.getElementById('candidate-role').value = '';
+            document.getElementById('interviewer-name').value = '';
+            document.getElementById('candidate-name-mobile').value = '';
+            document.getElementById('candidate-role-mobile').value = '';
+            document.getElementById('interviewer-name-mobile').value = '';
+            document.getElementById('search-input').value = '';
+            closeResetModal();
+            setFilterMode('all');
+            showToast('ล้างข้อมูลทั้งหมดเรียบร้อย พร้อมเริ่มสัมภาษณ์ใหม่', 'info');
+        }
+
+        function showToast(message, type = 'success', duration = 3000) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-slate-900 text-white' : 'bg-brand-600 text-white';
+            
+            toast.className = `${bgColor} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 max-w-md transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle' : 'info'}" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+
+        // Initialize on Window Load
+        window.onload = initApp;
+    </script>
+</body>
+</html>
