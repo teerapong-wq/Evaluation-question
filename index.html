@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interview Guide & Evaluation - คู่มือสัมภาษณ์งาน 11 มิติ</title>
+    <title>TalentPulse Interview - คู่มือสัมภาษณ์งาน 11 มิติ (AI Powered)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js for Radar Chart -->
@@ -82,7 +82,7 @@
 
     <!-- Top Navigation Bar -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <!-- Brand & Mobile Menu -->
             <div class="flex items-center gap-3">
                 <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
@@ -93,12 +93,12 @@
                 </div>
                 <div>
                     <h1 class="font-heading font-bold text-lg sm:text-xl text-slate-900 leading-tight">TalentPulse <span class="text-brand-600">Interview</span></h1>
-                    <p class="text-xs text-slate-500 hidden sm:block">ระบบคำถามสัมภาษณ์ & ประเมินศักยภาพ 11 มิติ</p>
+                    <p class="text-xs text-slate-500 hidden sm:block">ประเมินศักยภาพ 11 มิติ + Gemini AI</p>
                 </div>
             </div>
 
             <!-- Candidate Info Inputs (Desktop) -->
-            <div class="hidden md:flex items-center gap-2 flex-1 max-w-2xl mx-4">
+            <div class="hidden md:flex items-center gap-2 flex-1 max-w-2xl mx-2">
                 <div class="relative flex-1">
                     <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                     <input type="text" id="candidate-name" placeholder="ชื่อ-นามสกุล ผู้สมัคร..." 
@@ -117,19 +117,24 @@
             </div>
 
             <!-- Action Buttons -->
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button onclick="openApiKeyModal()" id="api-key-status-btn" title="ตั้งค่า Free Gemini API Key"
+                    class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-sm font-medium text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl transition">
+                    <i data-lucide="key" class="w-4 h-4"></i>
+                    <span class="hidden md:inline" id="api-key-btn-label">API Key</span>
+                </button>
                 <button onclick="generateQuickSet()" title="สุ่มคำถามแนะนำหัวข้อละ 1 ข้อ"
-                    class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition">
+                    class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-sm font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition">
                     <i data-lucide="sparkles" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">สุ่มคำถาม</span>
+                    <span class="hidden xl:inline">สุ่มคำถาม</span>
                 </button>
                 <button onclick="exportToCSV()" title="ดาวน์โหลดไฟล์ CSV เพื่อนำเข้า Google Sheets"
-                    class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition">
+                    class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition">
                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                     <span class="hidden md:inline">Export CSV</span>
                 </button>
                 <button onclick="openSummaryModal()" 
-                    class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition">
+                    class="flex items-center gap-1.5 px-3 sm:px-4 py-2 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition">
                     <i data-lucide="file-text" class="w-4 h-4"></i>
                     <span>สรุปผล</span>
                 </button>
@@ -251,6 +256,54 @@
         </aside>
     </div>
 
+    <!-- API Key Setup Modal (Safe Client-Side Storage for GitHub Pages) -->
+    <div id="apikey-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5 text-purple-700">
+                    <div class="p-2 bg-purple-100 rounded-xl">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-heading font-bold text-lg text-slate-900">ตั้งค่า Free Gemini API Key</h3>
+                        <p class="text-xs text-slate-500">ใช้สำหรับให้ AI วิเคราะห์คำตอบและให้คะแนน 1-5 อัตโนมัติ</p>
+                    </div>
+                </div>
+                <button onclick="closeApiKeyModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600 space-y-1.5 mb-4">
+                <p class="font-semibold text-slate-800">วิธีขอ Key ฟรี (ใช้เวลา 30 วินาที):</p>
+                <p>1. เข้าไปที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-brand-600 font-semibold underline hover:text-brand-800">Google AI Studio (aistudio.google.com)</a></p>
+                <p>2. กดปุ่ม <strong>Create API key</strong> แล้วคัดลอกรหัสที่ขึ้นต้นด้วย <code>AIzaSy...</code> มาวางด้านล่าง</p>
+                <p class="text-emerald-700 font-medium pt-1">🔒 ปลอดภัย: Key จะถูกบันทึกไว้เฉพาะในเบราว์เซอร์เครื่องนี้ (LocalStorage) ไม่ถูกอัปโหลดขึ้น GitHub</p>
+            </div>
+
+            <div class="mb-5">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Gemini API Key ของคุณ:</label>
+                <div class="relative">
+                    <input type="password" id="gemini-apikey-input" placeholder="AIzaSy..." 
+                        class="w-full pl-3.5 pr-10 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <button type="button" onclick="toggleApiKeyVisibility()" title="แสดง/ซ่อนรหัส" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <i data-lucide="eye" class="w-4 h-4" id="apikey-eye-icon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+                <button onclick="removeApiKey()" class="px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition">
+                    ลบ Key ออกจากเครื่องนี้
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="closeApiKeyModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">ยกเลิก</button>
+                    <button onclick="saveApiKey()" class="px-5 py-2 text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 rounded-xl shadow-sm transition">บันทึก API Key</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Summary & Export Modal -->
     <div id="summary-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
@@ -262,7 +315,7 @@
                     </div>
                     <div>
                         <h3 class="font-heading font-bold text-lg text-slate-900">รายงานสรุปผลการสัมภาษณ์</h3>
-                        <p class="text-xs text-slate-500">ตรวจสอบคะแนน บันทึก และคัดลอกเพื่อส่งต่อให้ทีม</p>
+                        <p class="text-xs text-slate-500">ตรวจสอบคะแนน บันทึก และส่งออกไปยัง Google Sheets</p>
                     </div>
                 </div>
                 <button onclick="closeSummaryModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/50">
@@ -306,7 +359,7 @@
                 <h3 class="font-heading font-bold text-lg text-slate-900">ยืนยันการล้างข้อมูลทั้งหมด?</h3>
             </div>
             <p class="text-sm text-slate-600 mb-6">
-                คะแนนการประเมิน บันทึกคำตอบ และคำถามที่เลือกไว้ทั้งหมดจะถูกลบออกเพื่อเริ่มสัมภาษณ์ผู้สมัครคนใหม่
+                คะแนนการประเมิน บันทึกคำตอบ และคำถามที่เลือกไว้ทั้งหมดจะถูกลบออกเพื่อเริ่มสัมภาษณ์ผู้สมัครคนใหม่ (API Key ของคุณจะยังคงอยู่)
             </p>
             <div class="flex justify-end gap-2">
                 <button onclick="closeResetModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">ยกเลิก</button>
@@ -722,9 +775,10 @@
         ];
 
         // ==========================================
-        // 2. APPLICATION STATE MANAGEMENT
+        // 2. APPLICATION STATE & STORAGE
         // ==========================================
-        const STORAGE_KEY = 'talentpulse_interview_state_v1';
+        const STORAGE_KEY = 'talentpulse_interview_github_v2';
+        const API_KEY_STORAGE = 'talentpulse_gemini_free_key';
         let radarChartInstance = null;
 
         let state = {
@@ -734,11 +788,119 @@
             candidateName: '',
             candidateRole: '',
             interviewerName: '',
-            scores: {}, // { expertise: 4, commitment: 5, ... }
-            notes: {},  // { exp_1: "ตอบได้ดี...", ... }
-            pinned: {}, // { exp_1: true, ... }
+            scores: {},      // Manual override scores for main competency: { expertise: 4 }
+            subScores: {},   // Scores per question: { exp_1: 4, exp_2: 5 }
+            aiFeedback: {},  // AI evaluation reason per question: { exp_1: "..." }
+            notes: {},       // { exp_1: "ตอบได้ดี...", ... }
+            pinned: {},      // { exp_1: true, ... }
             openIndicators: {} // { exp_1: true, ... }
         };
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function getStoredApiKey() {
+            try {
+                return localStorage.getItem(API_KEY_STORAGE) || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function updateApiKeyButtonUI() {
+            const key = getStoredApiKey();
+            const btn = document.getElementById('api-key-status-btn');
+            const label = document.getElementById('api-key-btn-label');
+            if (!btn || !label) return;
+
+            if (key) {
+                btn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition';
+                label.textContent = 'AI พร้อมใช้';
+            } else {
+                btn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-sm font-medium text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl transition';
+                label.textContent = 'ใส่ API Key';
+            }
+        }
+
+        function openApiKeyModal() {
+            const input = document.getElementById('gemini-apikey-input');
+            if (input) {
+                input.value = getStoredApiKey();
+                input.type = 'password';
+            }
+            document.getElementById('apikey-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeApiKeyModal() {
+            document.getElementById('apikey-modal').classList.add('hidden');
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('gemini-apikey-input');
+            if (!input) return;
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function saveApiKey() {
+            const input = document.getElementById('gemini-apikey-input');
+            const val = input ? input.value.trim() : '';
+            if (!val) {
+                showToast('กรุณากรอก Gemini API Key ก่อนกดบันทึกครับ', 'info');
+                return;
+            }
+            localStorage.setItem(API_KEY_STORAGE, val);
+            updateApiKeyButtonUI();
+            closeApiKeyModal();
+            showToast('บันทึก Free Gemini API Key ลงในเบราว์เซอร์เรียบร้อยแล้ว!', 'success');
+        }
+
+        function removeApiKey() {
+            localStorage.removeItem(API_KEY_STORAGE);
+            const input = document.getElementById('gemini-apikey-input');
+            if (input) input.value = '';
+            updateApiKeyButtonUI();
+            closeApiKeyModal();
+            showToast('ลบ API Key ออกจากเครื่องนี้แล้ว', 'info');
+        }
+
+        // Helper to calculate effective score of a main competency (from subScores or manual override)
+        function getCompetencyScore(compId) {
+            if (state.scores[compId] !== undefined && state.scores[compId] > 0) {
+                return {
+                    score: state.scores[compId],
+                    isAuto: false,
+                    ratedCount: 0
+                };
+            }
+            const comp = competenciesData.find(c => c.id === compId);
+            if (!comp) return { score: 0, isAuto: false, ratedCount: 0 };
+
+            let sum = 0;
+            let count = 0;
+            comp.questions.forEach(q => {
+                const s = state.subScores[q.id];
+                if (s && s > 0) {
+                    sum += s;
+                    count++;
+                }
+            });
+
+            if (count === 0) return { score: 0, isAuto: false, ratedCount: 0 };
+            const avg = Math.round((sum / count) * 10) / 10;
+            return {
+                score: avg,
+                isAuto: true,
+                ratedCount: count
+            };
+        }
 
         function loadState() {
             try {
@@ -748,7 +910,7 @@
                     state = { ...state, ...parsed };
                 }
             } catch (e) {
-                console.error('Failed to load state from localStorage:', e);
+                console.error('Failed to load state:', e);
             }
         }
 
@@ -756,82 +918,115 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch (e) {
-                console.error('Failed to save state to localStorage:', e);
+                console.error('Failed to save state:', e);
             }
         }
 
-        // ==========================================
-        // 3. UI RENDERING FUNCTIONS
-        // ==========================================
         function initApp() {
             loadState();
-            
-            // Sync candidate & interviewer inputs
-            const nameInput = document.getElementById('candidate-name');
-            const roleInput = document.getElementById('candidate-role');
-            const interviewerInput = document.getElementById('interviewer-name');
-            const nameMobile = document.getElementById('candidate-name-mobile');
-            const roleMobile = document.getElementById('candidate-role-mobile');
-            const interviewerMobile = document.getElementById('interviewer-name-mobile');
+            updateApiKeyButtonUI();
 
-            nameInput.value = state.candidateName || '';
-            roleInput.value = state.candidateRole || '';
-            interviewerInput.value = state.interviewerName || '';
-            nameMobile.value = state.candidateName || '';
-            roleMobile.value = state.candidateRole || '';
-            interviewerMobile.value = state.interviewerName || '';
+            // Bind Candidate & Interviewer Inputs (Desktop & Mobile Sync)
+            const syncInput = (desktopId, mobileId, stateKey) => {
+                const dEl = document.getElementById(desktopId);
+                const mEl = document.getElementById(mobileId);
+                if (dEl) dEl.value = state[stateKey] || '';
+                if (mEl) mEl.value = state[stateKey] || '';
 
-            const handleNameChange = (val) => {
-                state.candidateName = val;
-                nameInput.value = val;
-                nameMobile.value = val;
-                saveState();
+                if (dEl) {
+                    dEl.addEventListener('input', (e) => {
+                        state[stateKey] = e.target.value;
+                        if (mEl) mEl.value = e.target.value;
+                        saveState();
+                    });
+                }
+                if (mEl) {
+                    mEl.addEventListener('input', (e) => {
+                        state[stateKey] = e.target.value;
+                        if (dEl) dEl.value = e.target.value;
+                        saveState();
+                    });
+                }
             };
 
-            const handleRoleChange = (val) => {
-                state.candidateRole = val;
-                roleInput.value = val;
-                roleMobile.value = val;
-                saveState();
+            syncInput('candidate-name', 'candidate-name-mobile', 'candidateName');
+            syncInput('candidate-role', 'candidate-role-mobile', 'candidateRole');
+            syncInput('interviewer-name', 'interviewer-name-mobile', 'interviewerName');
+
+            // Search Input
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                searchInput.value = state.searchQuery || '';
+                searchInput.addEventListener('input', (e) => {
+                    state.searchQuery = e.target.value.toLowerCase().trim();
+                    renderSidebar();
+                    renderMainContent();
+                    lucide.createIcons();
+                });
+            }
+
+            // Mobile Sidebar Toggle
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+
+            const toggleSidebar = (open) => {
+                if (!sidebar || !overlay) return;
+                if (open) {
+                    sidebar.classList.remove('-translate-x-full');
+                    overlay.classList.remove('hidden');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                    overlay.classList.add('hidden');
+                }
             };
 
-            const handleInterviewerChange = (val) => {
-                state.interviewerName = val;
-                interviewerInput.value = val;
-                interviewerMobile.value = val;
-                saveState();
-            };
-
-            nameInput.addEventListener('input', (e) => handleNameChange(e.target.value));
-            nameMobile.addEventListener('input', (e) => handleNameChange(e.target.value));
-            roleInput.addEventListener('input', (e) => handleRoleChange(e.target.value));
-            roleMobile.addEventListener('input', (e) => handleRoleChange(e.target.value));
-            interviewerInput.addEventListener('input', (e) => handleInterviewerChange(e.target.value));
-            interviewerMobile.addEventListener('input', (e) => handleInterviewerChange(e.target.value));
-
-            // Search input listener
-            document.getElementById('search-input').addEventListener('input', (e) => {
-                state.searchQuery = e.target.value.trim().toLowerCase();
-                renderAll();
-            });
-
-            // Mobile sidebar toggles
-            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-                document.getElementById('sidebar').classList.remove('-translate-x-full');
-                document.getElementById('sidebar-overlay').classList.remove('hidden');
-            });
-            const closeSidebar = () => {
-                document.getElementById('sidebar').classList.add('-translate-x-full');
-                document.getElementById('sidebar-overlay').classList.add('hidden');
-            };
-            document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
-            document.getElementById('sidebar-overlay').addEventListener('click', closeSidebar);
+            if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', () => toggleSidebar(true));
+            if (closeSidebarBtn) closeSidebarBtn.addEventListener('click', () => toggleSidebar(false));
+            if (overlay) overlay.addEventListener('click', () => toggleSidebar(false));
 
             initRadarChart();
+            setFilterMode(state.filterMode || 'all');
+        }
+
+        function setFilterMode(mode) {
+            state.filterMode = mode;
+            const btnAll = document.getElementById('filter-all');
+            const btnPinned = document.getElementById('filter-pinned');
+            if (btnAll && btnPinned) {
+                if (mode === 'all') {
+                    btnAll.className = 'flex-1 py-1.5 rounded-md bg-white text-brand-600 shadow-sm transition';
+                    btnPinned.className = 'flex-1 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1';
+                } else {
+                    btnPinned.className = 'flex-1 py-1.5 rounded-md bg-white text-brand-600 shadow-sm transition flex items-center justify-center gap-1';
+                    btnAll.className = 'flex-1 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition';
+                }
+            }
+            saveState();
             renderAll();
         }
 
+        function setActiveCompetency(compId) {
+            state.activeCompId = compId;
+            saveState();
+            renderSidebar();
+            renderMainContent();
+            lucide.createIcons();
+
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (sidebar && overlay && window.innerWidth < 1024) {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
         function renderAll() {
+            const pinnedCount = Object.values(state.pinned).filter(Boolean).length;
+            const badge = document.getElementById('pinned-count-badge');
+            if (badge) badge.textContent = pinnedCount;
+
             renderSidebar();
             renderMainContent();
             renderRightPanel();
@@ -839,44 +1034,15 @@
             lucide.createIcons();
         }
 
-        function setActiveCompetency(id) {
-            state.activeCompId = id;
-            saveState();
-            renderAll();
-            // Close mobile sidebar if open
-            document.getElementById('sidebar').classList.add('-translate-x-full');
-            document.getElementById('sidebar-overlay').classList.add('hidden');
-            // Scroll main content to top smoothly
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function setFilterMode(mode) {
-            state.filterMode = mode;
-            const btnAll = document.getElementById('filter-all');
-            const btnPinned = document.getElementById('filter-pinned');
-            
-            if (mode === 'all') {
-                btnAll.className = 'flex-1 py-1.5 rounded-md bg-white text-brand-600 shadow-sm transition';
-                btnPinned.className = 'flex-1 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1';
-            } else {
-                btnPinned.className = 'flex-1 py-1.5 rounded-md bg-white text-brand-600 shadow-sm transition flex items-center justify-center gap-1';
-                btnAll.className = 'flex-1 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition';
-            }
-            renderAll();
-        }
-
         function renderSidebar() {
             const listEl = document.getElementById('competency-list');
-            const totalPinned = Object.values(state.pinned).filter(Boolean).length;
-            document.getElementById('pinned-count-badge').textContent = totalPinned;
-
+            if (!listEl) return;
             let html = '';
             competenciesData.forEach(comp => {
                 const isActive = comp.id === state.activeCompId;
-                const score = state.scores[comp.id] || 0;
+                const { score } = getCompetencyScore(comp.id);
                 const pinnedInComp = comp.questions.filter(q => state.pinned[q.id]).length;
                 
-                // Search filter check
                 const matchesSearch = !state.searchQuery || 
                     comp.title.toLowerCase().includes(state.searchQuery) ||
                     comp.enTitle.toLowerCase().includes(state.searchQuery) ||
@@ -887,8 +1053,8 @@
 
                 let scoreBadge = '';
                 if (score > 0) {
-                    const badgeColor = score >= 4 ? 'bg-emerald-100 text-emerald-700' : score === 3 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700';
-                    scoreBadge = `<span class="text-xs font-bold px-2 py-0.5 rounded-md ${badgeColor}">${score}/5</span>`;
+                    const badgeColor = score >= 4 ? 'bg-emerald-100 text-emerald-700' : score >= 3 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700';
+                    scoreBadge = `<span class="text-xs font-bold px-2 py-0.5 rounded-md ${badgeColor}">${Number.isInteger(score) ? score : score.toFixed(1)}/5</span>`;
                 } else {
                     scoreBadge = `<span class="text-xs text-slate-400 px-1.5">-</span>`;
                 }
@@ -929,21 +1095,23 @@
 
         function resetFilters() {
             state.searchQuery = '';
-            document.getElementById('search-input').value = '';
+            const searchEl = document.getElementById('search-input');
+            if (searchEl) searchEl.value = '';
             setFilterMode('all');
         }
 
         function renderMainContent() {
             const container = document.getElementById('main-content-area');
+            if (!container) return;
             
-            // If filterMode is 'pinned' or searchQuery is active, we can either show active competency or filtered view
             const comp = competenciesData.find(c => c.id === state.activeCompId) || competenciesData[0];
-            const currentScore = state.scores[comp.id] || 0;
+            const scoreInfo = getCompetencyScore(comp.id);
+            const currentScore = scoreInfo.score;
+            const roundedScore = Math.round(currentScore);
             const currentIndex = competenciesData.findIndex(c => c.id === comp.id);
             const prevComp = currentIndex > 0 ? competenciesData[currentIndex - 1] : null;
             const nextComp = currentIndex < competenciesData.length - 1 ? competenciesData[currentIndex + 1] : null;
 
-            // Rating labels
             const ratingLabels = {
                 1: '1 - ต้องปรับปรุงมาก (ไม่ผ่านเกณฑ์)',
                 2: '2 - ต่ำกว่ามาตรฐาน (ยังมีจุดอ่อนชัดเจน)',
@@ -956,7 +1124,6 @@
             let displayedQuestionsCount = 0;
 
             comp.questions.forEach((item, idx) => {
-                // Filter questions if search or pinned filter is active
                 if (state.filterMode === 'pinned' && !state.pinned[item.id]) return;
                 if (state.searchQuery && !item.q.toLowerCase().includes(state.searchQuery) && !comp.title.toLowerCase().includes(state.searchQuery)) return;
 
@@ -964,6 +1131,8 @@
                 const isPinned = !!state.pinned[item.id];
                 const isIndicatorOpen = !!state.openIndicators[item.id];
                 const noteText = state.notes[item.id] || '';
+                const subScore = state.subScores[item.id] || 0;
+                const aiReason = state.aiFeedback[item.id] || '';
 
                 questionsHtml += `
                     <div class="bg-white rounded-2xl border ${isPinned ? 'border-amber-300 ring-1 ring-amber-200/60' : 'border-slate-200'} shadow-sm overflow-hidden transition-all">
@@ -1009,10 +1178,63 @@
 
                             <!-- Interviewer Notes Input -->
                             <div class="mt-3">
-                                <label class="block text-xs font-medium text-slate-500 mb-1">บันทึกคำตอบ / ข้อสังเกตผู้สมัคร:</label>
-                                <textarea rows="2" placeholder="จดประเด็นสำคัญที่ผู้สมัครตอบ หรือตัวอย่างเหตุการณ์ (STAR)..."
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-xs font-medium text-slate-500">บันทึกคำตอบ / ข้อสังเกตผู้สมัคร:</label>
+                                    <button id="ai-btn-${item.id}" onclick="evaluateAnswerWithAI('${comp.id}', '${item.id}')"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg transition shadow-xs">
+                                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-purple-600"></i>
+                                        <span>ให้ AI วิเคราะห์ & ให้คะแนน</span>
+                                    </button>
+                                </div>
+                                <textarea id="note-input-${item.id}" rows="2" placeholder="พิมพ์คำตอบของผู้สมัครที่นี่ แล้วกดปุ่ม 'ให้ AI วิเคราะห์ & ให้คะแนน' หรือให้คะแนนเองด้านล่าง..."
                                     oninput="updateNote('${item.id}', this.value)"
-                                    class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition resize-y">${noteText}</textarea>
+                                    class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition resize-y">${escapeHTML(noteText)}</textarea>
+                            </div>
+
+                            <!-- AI Feedback Box (if evaluated by AI) -->
+                            ${aiReason ? `
+                                <div class="mt-2.5 p-3 bg-purple-50/80 border border-purple-200/80 rounded-xl text-xs text-purple-950 flex items-start justify-between gap-2">
+                                    <div class="flex items-start gap-2">
+                                        <i data-lucide="bot" class="w-4 h-4 text-purple-600 shrink-0 mt-0.5"></i>
+                                        <div>
+                                            <span class="font-bold text-purple-800">ผลการวิเคราะห์จาก AI: </span>
+                                            <span>${escapeHTML(aiReason)}</span>
+                                        </div>
+                                    </div>
+                                    <button onclick="clearAIFeedback('${item.id}')" title="ลบข้อความวิเคราะห์ AI" class="text-purple-400 hover:text-purple-700 shrink-0">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            ` : ''}
+
+                            <!-- Sub-Question Scoring Bar -->
+                            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                                    <i data-lucide="star-half" class="w-3.5 h-3.5 text-brand-500"></i>
+                                    คะแนนข้อนี้ (Q${idx + 1}):
+                                </span>
+                                <div class="flex items-center gap-1">
+                                    ${[1, 2, 3, 4, 5].map(num => {
+                                        const isSubSelected = subScore === num;
+                                        let subBtnStyle = 'bg-slate-50 border-slate-200 text-slate-600 hover:border-brand-400 hover:text-brand-600';
+                                        if (isSubSelected) {
+                                            if (num >= 4) subBtnStyle = 'bg-emerald-600 border-emerald-600 text-white shadow-xs';
+                                            else if (num === 3) subBtnStyle = 'bg-amber-500 border-amber-500 text-white shadow-xs';
+                                            else subBtnStyle = 'bg-rose-600 border-rose-600 text-white shadow-xs';
+                                        }
+                                        return `
+                                            <button onclick="setSubQuestionScore('${comp.id}', '${item.id}', ${num})"
+                                                class="w-8 h-8 rounded-lg border font-heading font-bold text-xs transition active:scale-95 ${subBtnStyle}">
+                                                ${num}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                    ${subScore > 0 ? `
+                                        <button onclick="setSubQuestionScore('${comp.id}', '${item.id}', 0)" title="ล้างคะแนนข้อย่อย" class="ml-1 p-1.5 text-slate-400 hover:text-slate-600 rounded-md">
+                                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1024,6 +1246,21 @@
                     <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
                         <p class="text-slate-500 text-sm">ไม่มีคำถามที่ตรงกับตัวกรองในหมวดนี้</p>
                         <button onclick="resetFilters()" class="mt-3 px-4 py-1.5 text-xs font-medium bg-brand-50 text-brand-700 rounded-lg hover:bg-brand-100">ล้างตัวกรอง</button>
+                    </div>
+                `;
+            }
+
+            let scoreStatusHtml = '<span class="text-sm font-medium text-slate-400">ยังไม่ได้ให้คะแนน (ให้คะแนนข้อย่อยด้านล่างเพื่อคำนวณอัตโนมัติ)</span>';
+            if (currentScore > 0) {
+                const displayScore = Number.isInteger(currentScore) ? currentScore : currentScore.toFixed(1);
+                const sourceTag = scoreInfo.isAuto 
+                    ? `<span class="inline-flex items-center gap-1 text-[11px] bg-brand-100 text-brand-800 px-2 py-0.5 rounded-md font-semibold ml-1.5">เฉลี่ยจาก ${scoreInfo.ratedCount} ข้อย่อย</span>`
+                    : `<span class="inline-flex items-center gap-1 text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-semibold ml-1.5">กำหนดคะแนนเอง</span>`;
+                scoreStatusHtml = `
+                    <div class="flex flex-wrap items-center gap-1 mt-0.5">
+                        <span class="text-sm font-bold text-brand-700">${displayScore} / 5 คะแนน</span>
+                        <span class="text-xs text-slate-600">(${ratingLabels[roundedScore] || ''})</span>
+                        ${sourceTag}
                     </div>
                 `;
             }
@@ -1050,14 +1287,12 @@
                     <div class="mt-5 pt-5 border-t border-slate-100 bg-slate-50/70 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 p-5 sm:px-6 rounded-b-2xl">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">ให้คะแนนประเมินในมิตินี้ (1 - 5 คะแนน)</span>
-                                <span class="text-sm font-medium ${currentScore > 0 ? 'text-brand-700' : 'text-slate-400'}">
-                                    ${currentScore > 0 ? ratingLabels[currentScore] : 'ยังไม่ได้ให้คะแนนในหัวข้อนี้'}
-                                </span>
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">สรุปคะแนนหัวข้อหลัก (คำนวณจากข้อย่อยอัตโนมัติ หรือกดปรับเอง)</span>
+                                ${scoreStatusHtml}
                             </div>
                             <div class="flex items-center gap-1.5">
                                 ${[1, 2, 3, 4, 5].map(num => {
-                                    const isSelected = currentScore === num;
+                                    const isSelected = roundedScore === num && currentScore > 0;
                                     let btnStyle = 'bg-white border-slate-200 text-slate-600 hover:border-brand-400 hover:text-brand-600';
                                     if (isSelected) {
                                         if (num >= 4) btnStyle = 'bg-emerald-600 border-emerald-600 text-white shadow-sm ring-2 ring-emerald-200';
@@ -1065,15 +1300,15 @@
                                         else btnStyle = 'bg-rose-600 border-rose-600 text-white shadow-sm ring-2 ring-rose-200';
                                     }
                                     return `
-                                        <button onclick="setCompetencyScore('${comp.id}', ${num})"
+                                        <button onclick="setCompetencyScore('${comp.id}', ${num})" title="กำหนดคะแนนรวมหัวข้อนี้เองเป็น ${num}"
                                             class="w-10 h-10 rounded-xl border font-heading font-bold text-base transition transform active:scale-95 ${btnStyle}">
                                             ${num}
                                         </button>
                                     `;
                                 }).join('')}
-                                ${currentScore > 0 ? `
-                                    <button onclick="setCompetencyScore('${comp.id}', 0)" title="ล้างคะแนน" class="ml-1 p-2 text-slate-400 hover:text-slate-600 rounded-lg">
-                                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                ${!scoreInfo.isAuto && currentScore > 0 ? `
+                                    <button onclick="setCompetencyScore('${comp.id}', 0)" title="กลับไปใช้ค่าเฉลี่ยจากข้อย่อย" class="ml-1 px-2 py-1.5 text-xs font-medium text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg">
+                                        ใช้ค่าเฉลี่ย
                                     </button>
                                 ` : ''}
                             </div>
@@ -1086,7 +1321,7 @@
                     ${questionsHtml}
                 </div>
 
-                <!-- Bottom Navigation (Prev / Next Competency) -->
+                <!-- Bottom Navigation -->
                 <div class="mt-8 flex items-center justify-between gap-4 pt-4 border-t border-slate-200">
                     ${prevComp ? `
                         <button onclick="setActiveCompetency('${prevComp.id}')" class="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl shadow-sm transition">
@@ -1118,12 +1353,13 @@
 
         function renderRightPanel() {
             const scoresContainer = document.getElementById('right-panel-scores');
+            if (!scoresContainer) return;
             let evaluatedCount = 0;
             let rawSum = 0;
             let html = '';
 
             competenciesData.forEach(comp => {
-                const score = state.scores[comp.id] || 0;
+                const { score } = getCompetencyScore(comp.id);
                 if (score > 0) {
                     evaluatedCount++;
                     rawSum += score;
@@ -1132,14 +1368,14 @@
                 const percentage = (score / 5) * 100;
                 let barColor = 'bg-slate-200';
                 if (score >= 4) barColor = 'bg-emerald-500';
-                else if (score === 3) barColor = 'bg-amber-400';
+                else if (score >= 3) barColor = 'bg-amber-400';
                 else if (score > 0) barColor = 'bg-rose-500';
 
                 html += `
                     <div onclick="setActiveCompetency('${comp.id}')" class="cursor-pointer group p-2 rounded-xl hover:bg-slate-50 transition">
                         <div class="flex items-center justify-between text-xs mb-1">
                             <span class="font-medium text-slate-700 group-hover:text-brand-600 transition truncate pr-2">${comp.title}</span>
-                            <span class="font-bold ${score > 0 ? 'text-slate-900' : 'text-slate-400'}">${score > 0 ? score + '.0' : '-'}</span>
+                            <span class="font-bold ${score > 0 ? 'text-slate-900' : 'text-slate-400'}">${score > 0 ? score.toFixed(1) : '-'}</span>
                         </div>
                         <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                             <div class="h-full ${barColor} transition-all duration-300 rounded-full" style="width: ${percentage}%"></div>
@@ -1150,36 +1386,36 @@
 
             scoresContainer.innerHTML = html;
 
-            // Update Summary Metrics
             const avg = evaluatedCount > 0 ? (rawSum / evaluatedCount).toFixed(2) : '0.0';
             document.getElementById('evaluated-progress').textContent = `ประเมินแล้ว ${evaluatedCount}/11`;
             document.getElementById('total-avg-score').textContent = avg;
-            document.getElementById('total-raw-score').textContent = rawSum;
+            document.getElementById('total-raw-score').textContent = rawSum.toFixed(1);
             document.getElementById('summary-pinned-count').textContent = Object.values(state.pinned).filter(Boolean).length;
 
-            // Update Grade Badge
             const gradeBadge = document.getElementById('total-grade-badge');
-            const numAvg = parseFloat(avg);
-            if (evaluatedCount === 0) {
-                gradeBadge.textContent = 'รอการประเมิน';
-                gradeBadge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-white/20 text-white font-medium';
-            } else if (numAvg >= 4.2) {
-                gradeBadge.textContent = 'แนะนำให้รับเข้าทำงาน (Strong Hire)';
-                gradeBadge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-400 text-emerald-950 font-bold';
-            } else if (numAvg >= 3.2) {
-                gradeBadge.textContent = 'ผ่านเกณฑ์มาตรฐาน (Hire)';
-                gradeBadge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-sky-300 text-sky-950 font-bold';
-            } else if (numAvg >= 2.5) {
-                gradeBadge.textContent = 'พิจารณาเพิ่มเติม (Hold)';
-                gradeBadge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-amber-300 text-amber-950 font-bold';
-            } else {
-                gradeBadge.textContent = 'ไม่ผ่านเกณฑ์ (No Hire)';
-                gradeBadge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-rose-400 text-rose-950 font-bold';
+            if (gradeBadge) {
+                const numAvg = parseFloat(avg);
+                if (evaluatedCount === 0) {
+                    gradeBadge.textContent = 'รอการประเมิน';
+                    gradeBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-white/20 text-white font-medium';
+                } else if (numAvg >= 4.2) {
+                    gradeBadge.textContent = 'ยอดเยี่ยม (Strong Hire)';
+                    gradeBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-emerald-400/30 text-emerald-100 font-semibold';
+                } else if (numAvg >= 3.2) {
+                    gradeBadge.textContent = 'ผ่านเกณฑ์ (Hire)';
+                    gradeBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-sky-400/30 text-sky-100 font-semibold';
+                } else if (numAvg >= 2.5) {
+                    gradeBadge.textContent = 'พิจารณาเพิ่มเติม';
+                    gradeBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-amber-400/30 text-amber-100 font-semibold';
+                } else {
+                    gradeBadge.textContent = 'ต่ำกว่าเกณฑ์';
+                    gradeBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-rose-400/30 text-rose-100 font-semibold';
+                }
             }
         }
 
         // ==========================================
-        // 4. INTERACTIVE ACTIONS
+        // 3. INTERACTIVE ACTIONS & FREE GEMINI AI
         // ==========================================
         function setCompetencyScore(compId, score) {
             if (score === 0) {
@@ -1191,73 +1427,194 @@
             renderAll();
         }
 
-        function togglePinQuestion(qId) {
-            if (state.pinned[qId]) {
-                delete state.pinned[qId];
-                showToast('นำคำถามออกจากรายการที่เลือกแล้ว', 'info');
+        function setSubQuestionScore(compId, qId, score) {
+            if (score === 0) {
+                delete state.subScores[qId];
             } else {
-                state.pinned[qId] = true;
-                showToast('ปักหมุดคำถามสำหรับใช้สัมภาษณ์แล้ว', 'success');
+                state.subScores[qId] = score;
             }
+            delete state.scores[compId];
+            saveState();
+            renderAll();
+        }
+
+        function clearAIFeedback(qId) {
+            delete state.aiFeedback[qId];
+            saveState();
+            renderMainContent();
+            lucide.createIcons();
+        }
+
+        async function evaluateAnswerWithAI(compId, qId) {
+            const noteEl = document.getElementById(`note-input-${qId}`);
+            const answerText = noteEl ? noteEl.value.trim() : (state.notes[qId] || '').trim();
+
+            if (!answerText) {
+                showToast('กรุณาพิมพ์บันทึกคำตอบของผู้สมัครก่อนกดให้ AI ประเมินครับ', 'info', 4000);
+                if (noteEl) noteEl.focus();
+                return;
+            }
+
+            // Check if API key is configured
+            const apiKey = getStoredApiKey();
+            if (!apiKey) {
+                openApiKeyModal();
+                showToast('กรุณาใส่ Free Gemini API Key ก่อนใช้งานระบบ AI ประเมินครับ', 'info', 4500);
+                return;
+            }
+
+            const comp = competenciesData.find(c => c.id === compId);
+            const questionObj = comp?.questions.find(q => q.id === qId);
+            if (!comp || !questionObj) return;
+
+            const btn = document.getElementById(`ai-btn-${qId}`);
+            const originalBtnHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin text-purple-600"></i> <span>AI กำลังวิเคราะห์...</span>`;
+                lucide.createIcons();
+            }
+
+            const systemPrompt = `คุณคือผู้เชี่ยวชาญด้าน HR และการสัมภาษณ์งานตามหลัก Competency-Based Interview (STAR Method)
+หน้าที่ของคุณคือประเมินคำตอบของผู้สมัครงานเทียบกับคำถามและเกณฑ์สิ่งที่ควรมองหา (Key Indicators)
+เกณฑ์การให้คะแนน (เต็ม 5):
+1 = ไม่ตรงประเด็น ขาดความรับผิดชอบ หรือมีทัศนคติเชิงลบชัดเจน
+2 = ตอบกว้างๆ ไม่มีตัวอย่างเหตุการณ์จริง หรือต่ำกว่ามาตรฐานที่คาดหวัง
+3 = ตอบได้ตามมาตรฐาน มีเหตุการณ์ประกอบพอสมควร
+4 = ตอบได้ดีชัดเจน มีตัวอย่างเหตุการณ์และผลลัพธ์ที่เป็นรูปธรรม สูงกว่ามาตรฐาน
+5 = ยอดเยี่ยม โดดเด่นมาก แสดงถึงวุฒิภาวะ ตรรกะ และผลลัพธ์ที่วัดผลได้อย่างชัดเจนเป็นแบบอย่าง`;
+
+            const userQuery = `หัวข้อการประเมิน: ${comp.title} (${comp.enTitle})
+คำถามสัมภาษณ์: "${questionObj.q}"
+สิ่งที่ควรมองหาในคำตอบ (Key Indicators): "${questionObj.lookFor}"
+คำตอบของผู้สมัครที่ผู้สัมภาษณ์บันทึกไว้: "${answerText}"
+
+โปรดให้คะแนน 1 ถึง 5 พร้อมเหตุผลประกอบสั้นๆ กระชับ เข้าใจง่าย (ไม่เกิน 2-3 ประโยค)`;
+
+            // ใช้โมเดล gemini-2.5-flash ซึ่งรองรับแพ็กเกจฟรี (Free Tier) จาก Google AI Studio
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            score: {
+                                type: "INTEGER",
+                                description: "คะแนนประเมิน 1 ถึง 5"
+                            },
+                            reason: {
+                                type: "STRING",
+                                description: "เหตุผลประกอบการให้คะแนนภาษาไทย กระชับ ชัดเจน"
+                            }
+                        },
+                        required: ["score", "reason"]
+                    }
+                }
+            };
+
+            try {
+                let response;
+                const delays = [1000, 2000, 4000];
+                for (let attempt = 0; attempt <= delays.length; attempt++) {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok || response.status === 400 || response.status === 403 || attempt === delays.length) break;
+                    await new Promise(res => setTimeout(res, delays[attempt]));
+                }
+
+                if (!response || !response.ok) {
+                    const errJson = await response.json().catch(() => ({}));
+                    const errMsg = errJson.error?.message || `HTTP Error ${response?.status}`;
+                    throw new Error(errMsg);
+                }
+
+                const result = await response.json();
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawJson) throw new Error('ไม่ได้รับคำตอบจาก Gemini AI');
+
+                const parsed = JSON.parse(rawJson);
+                const validScore = Math.min(5, Math.max(1, parseInt(parsed.score, 10) || 3));
+
+                state.subScores[qId] = validScore;
+                state.aiFeedback[qId] = parsed.reason;
+                delete state.scores[compId];
+                saveState();
+                renderAll();
+                showToast(`AI ประเมินข้อนี้ได้ ${validScore}/5 คะแนน และอัปเดตคะแนนเฉลี่ยแล้ว!`, 'success', 4000);
+            } catch (err) {
+                console.error(err);
+                showToast(`AI Error: ${err.message} (ตรวจสอบ API Key หรือให้คะแนนเอง)`, 'info', 6000);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalBtnHtml;
+                    lucide.createIcons();
+                }
+            }
+        }
+
+        function togglePinQuestion(qId) {
+            state.pinned[qId] = !state.pinned[qId];
+            if (!state.pinned[qId]) delete state.pinned[qId];
             saveState();
             renderAll();
         }
 
         function toggleIndicator(qId) {
             state.openIndicators[qId] = !state.openIndicators[qId];
+            if (!state.openIndicators[qId]) delete state.openIndicators[qId];
             saveState();
             renderMainContent();
             lucide.createIcons();
         }
 
         function updateNote(qId, text) {
-            if (text.trim() === '') {
-                delete state.notes[qId];
-            } else {
-                state.notes[qId] = text;
-            }
+            state.notes[qId] = text;
             saveState();
-            // Lightweight update without re-rendering textarea focus
-            renderSidebar();
-            lucide.createIcons();
         }
 
         function generateQuickSet() {
-            // Clear existing pins and randomly pick 1 question per competency (11 questions total)
             state.pinned = {};
             competenciesData.forEach(comp => {
-                const randomIndex = Math.floor(Math.random() * comp.questions.length);
-                const selectedQ = comp.questions[randomIndex];
-                state.pinned[selectedQ.id] = true;
+                const randIdx = Math.floor(Math.random() * comp.questions.length);
+                const q = comp.questions[randIdx];
+                if (q) state.pinned[q.id] = true;
             });
             saveState();
             setFilterMode('pinned');
-            showToast('สุ่มชุดคำถามแนะนำครบทั้ง 11 หัวข้อ (11 ข้อ) เรียบร้อยแล้ว!', 'success');
+            showToast('สุ่มคำถามแนะนำหัวข้อละ 1 ข้อ (รวม 11 ข้อ) เรียบร้อยแล้ว!', 'success');
         }
 
         // ==========================================
-        // 5. RADAR CHART (CHART.JS)
+        // 4. RADAR CHART (CHART.JS)
         // ==========================================
         function initRadarChart() {
-            const ctx = document.getElementById('competencyRadarChart').getContext('2d');
+            const canvas = document.getElementById('competencyRadarChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
             const labels = competenciesData.map(c => c.shortTitle);
-            const dataValues = competenciesData.map(c => state.scores[c.id] || 0);
+            const dataValues = competenciesData.map(c => getCompetencyScore(c.id).score);
 
             radarChartInstance = new Chart(ctx, {
                 type: 'radar',
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'คะแนนผู้สมัคร',
+                        label: 'คะแนนประเมิน',
                         data: dataValues,
-                        backgroundColor: 'rgba(79, 70, 229, 0.2)',
-                        borderColor: 'rgba(79, 70, 229, 0.9)',
-                        pointBackgroundColor: 'rgba(79, 70, 229, 1)',
-                        pointBorderColor: '#fff',
-                        pointHoverBackgroundColor: '#fff',
-                        pointHoverBorderColor: 'rgba(79, 70, 229, 1)',
-                        borderWidth: 2,
-                        pointRadius: 3
+                        backgroundColor: 'rgba(79, 70, 229, 0.18)',
+                        borderColor: '#4f46e5',
+                        pointBackgroundColor: '#4f46e5',
+                        pointBorderColor: '#ffffff',
+                        pointHoverBackgroundColor: '#ffffff',
+                        pointHoverBorderColor: '#4f46e5',
+                        borderWidth: 2
                     }]
                 },
                 options: {
@@ -1273,8 +1630,8 @@
                             },
                             pointLabels: {
                                 font: {
-                                    family: "'Sarabun', sans-serif",
-                                    size: 11,
+                                    family: 'Sarabun',
+                                    size: 10,
                                     weight: '600'
                                 },
                                 color: '#475569'
@@ -1298,12 +1655,12 @@
 
         function updateRadarChart() {
             if (!radarChartInstance) return;
-            radarChartInstance.data.datasets[0].data = competenciesData.map(c => state.scores[c.id] || 0);
+            radarChartInstance.data.datasets[0].data = competenciesData.map(c => getCompetencyScore(c.id).score);
             radarChartInstance.update();
         }
 
         // ==========================================
-        // 6. SUMMARY REPORT & EXPORT
+        // 5. SUMMARY REPORT & CSV EXPORT
         // ==========================================
         function openSummaryModal() {
             const reportContainer = document.getElementById('printable-report');
@@ -1319,23 +1676,29 @@
             let detailsHtml = '';
 
             competenciesData.forEach(comp => {
-                const score = state.scores[comp.id] || 0;
+                const { score } = getCompetencyScore(comp.id);
+                const displayScore = Number.isInteger(score) ? score : score.toFixed(1);
                 if (score > 0) {
                     evaluatedCount++;
                     rawSum += score;
-                    if (score >= 4) strengths.push(`${comp.shortTitle} (${score}/5)`);
-                    if (score <= 2) weaknesses.push(`${comp.shortTitle} (${score}/5)`);
+                    if (score >= 4) strengths.push(`${comp.shortTitle} (${displayScore}/5)`);
+                    if (score <= 2.5) weaknesses.push(`${comp.shortTitle} (${displayScore}/5)`);
                 }
 
-                // Collect notes for this competency
                 let notesHtml = '';
                 comp.questions.forEach((q, idx) => {
                     const note = state.notes[q.id];
-                    if (note && note.trim()) {
+                    const subS = state.subScores[q.id];
+                    const aiF = state.aiFeedback[q.id];
+                    if ((note && note.trim()) || subS > 0) {
                         notesHtml += `
                             <div class="mt-2 pl-3 border-l-2 border-brand-300 text-xs text-slate-600">
-                                <span class="font-semibold text-slate-700">Q${idx + 1}:</span> ${q.q}
-                                <p class="text-slate-800 mt-0.5 bg-slate-50 p-2 rounded-lg">"${note.trim()}"</p>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-semibold text-slate-700">Q${idx + 1}: ${escapeHTML(q.q)}</span>
+                                    ${subS > 0 ? `<span class="shrink-0 px-2 py-0.5 rounded bg-brand-50 text-brand-700 font-bold">${subS}/5</span>` : ''}
+                                </div>
+                                ${note && note.trim() ? `<p class="text-slate-800 mt-1 bg-slate-50 p-2 rounded-lg">"${escapeHTML(note.trim())}"</p>` : ''}
+                                ${aiF ? `<p class="text-purple-800 mt-1 bg-purple-50/70 p-1.5 rounded-lg text-[11px]">🤖 <strong>AI:</strong> ${escapeHTML(aiF)}</p>` : ''}
                             </div>
                         `;
                     }
@@ -1343,11 +1706,11 @@
 
                 let scoreBadgeHtml = `<span class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 font-medium">ยังไม่ประเมิน</span>`;
                 if (score >= 4) {
-                    scoreBadgeHtml = `<span class="text-xs px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold">${score} / 5 คะแนน</span>`;
-                } else if (score === 3) {
-                    scoreBadgeHtml = `<span class="text-xs px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold">${score} / 5 คะแนน</span>`;
+                    scoreBadgeHtml = `<span class="text-xs px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold">${displayScore} / 5 คะแนน</span>`;
+                } else if (score >= 3) {
+                    scoreBadgeHtml = `<span class="text-xs px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold">${displayScore} / 5 คะแนน</span>`;
                 } else if (score > 0) {
-                    scoreBadgeHtml = `<span class="text-xs px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold">${score} / 5 คะแนน</span>`;
+                    scoreBadgeHtml = `<span class="text-xs px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold">${displayScore} / 5 คะแนน</span>`;
                 }
 
                 detailsHtml += `
@@ -1371,8 +1734,8 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
                         <div>
                             <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Candidate Evaluation Report</span>
-                            <h2 class="font-heading font-bold text-xl text-slate-900 mt-0.5">${candidateName}</h2>
-                            <p class="text-sm text-slate-600">ตำแหน่ง: <strong>${candidateRole}</strong> • ผู้สัมภาษณ์: <strong>${interviewerName}</strong></p>
+                            <h2 class="font-heading font-bold text-xl text-slate-900 mt-0.5">${escapeHTML(candidateName)}</h2>
+                            <p class="text-sm text-slate-600">ตำแหน่ง: <strong>${escapeHTML(candidateRole)}</strong> • ผู้สัมภาษณ์: <strong>${escapeHTML(interviewerName)}</strong></p>
                             <p class="text-xs text-slate-500 mt-0.5">วันที่ประเมิน: ${today}</p>
                         </div>
                         <div class="text-left sm:text-right bg-white px-4 py-3 rounded-xl border border-slate-200">
@@ -1388,7 +1751,7 @@
                             <p class="text-emerald-900">${strengths.length > 0 ? strengths.join(', ') : 'ยังไม่มีข้อมูล'}</p>
                         </div>
                         <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3">
-                            <span class="font-bold text-rose-800 block mb-1">จุดที่ควรพัฒนา (คะแนน 1-2):</span>
+                            <span class="font-bold text-rose-800 block mb-1">จุดที่ควรพัฒนา (คะแนน ≤ 2.5):</span>
                             <p class="text-rose-900">${weaknesses.length > 0 ? weaknesses.join(', ') : 'ไม่มีจุดอ่อนที่ต่ำกว่าเกณฑ์'}</p>
                         </div>
                     </div>
@@ -1419,9 +1782,10 @@
             let evaluatedCount = 0;
             let rawSum = 0;
             competenciesData.forEach(c => {
-                if (state.scores[c.id]) {
+                const { score } = getCompetencyScore(c.id);
+                if (score > 0) {
                     evaluatedCount++;
-                    rawSum += state.scores[c.id];
+                    rawSum += score;
                 }
             });
             const avg = evaluatedCount > 0 ? (rawSum / evaluatedCount).toFixed(2) : '0.00';
@@ -1433,11 +1797,15 @@
             text += `----------------------------------------\n`;
 
             competenciesData.forEach(comp => {
-                const s = state.scores[comp.id] || 0;
-                text += `${comp.title}: ${s > 0 ? s + '/5 คะแนน' : 'ยังไม่ประเมิน'}\n`;
+                const { score } = getCompetencyScore(comp.id);
+                const displayScore = Number.isInteger(score) ? score : score.toFixed(1);
+                text += `${comp.title}: ${score > 0 ? displayScore + '/5 คะแนน' : 'ยังไม่ประเมิน'}\n`;
                 comp.questions.forEach((q, idx) => {
-                    if (state.notes[q.id]) {
-                        text += `   - [Q${idx+1}] ${state.notes[q.id]}\n`;
+                    const subS = state.subScores[q.id];
+                    const note = state.notes[q.id];
+                    const aiF = state.aiFeedback[q.id];
+                    if (note || subS) {
+                        text += `   - [Q${idx+1}${subS ? ` | ${subS}/5` : ''}] ${note || ''}${aiF ? ` (AI: ${aiF})` : ''}\n`;
                     }
                 });
             });
@@ -1449,7 +1817,6 @@
             showToast('คัดลอกสรุปผลการสัมภาษณ์ลงคลิปบอร์ดแล้ว!', 'success');
         }
 
-        // Helper for safe CSV field escaping
         function escapeCSV(value) {
             if (value === null || value === undefined) return '""';
             const str = String(value);
@@ -1459,7 +1826,6 @@
             return `"${str}"`;
         }
 
-        // Export Evaluation Data to UTF-8 BOM CSV for Google Sheets
         function exportToCSV() {
             const candidateName = state.candidateName.trim() || 'ไม่ระบุชื่อผู้สมัคร';
             const candidateRole = state.candidateRole.trim() || 'ไม่ระบุตำแหน่ง';
@@ -1471,9 +1837,10 @@
             let evaluatedCount = 0;
             let rawSum = 0;
             competenciesData.forEach(c => {
-                if (state.scores[c.id]) {
+                const { score } = getCompetencyScore(c.id);
+                if (score > 0) {
                     evaluatedCount++;
-                    rawSum += state.scores[c.id];
+                    rawSum += score;
                 }
             });
             const avg = evaluatedCount > 0 ? (rawSum / evaluatedCount).toFixed(2) : '0.00';
@@ -1487,34 +1854,37 @@
             };
 
             const rows = [];
-
-            // Metadata Rows
             rows.push(['แบบประเมินผลการสัมภาษณ์งาน (11 Core Competencies)']);
             rows.push(['ชื่อผู้สมัคร (Candidate)', candidateName, 'ตำแหน่งที่สมัคร (Role)', candidateRole]);
             rows.push(['ผู้สัมภาษณ์ (Interviewer)', interviewerName, 'วันที่สัมภาษณ์ (Date)', displayDate]);
             rows.push(['คะแนนเฉลี่ยรวม (Average Score)', `${avg} / 5.00`, 'จำนวนหัวข้อที่ประเมิน', `${evaluatedCount} / 11 หัวข้อ`]);
-            rows.push([]); // Empty separator row
+            rows.push([]);
 
-            // Table Header
             rows.push([
                 'ลำดับ (No.)',
                 'หัวข้อการประเมิน (Competency)',
-                'คะแนน (1-5)',
+                'คะแนนเฉลี่ยรวม (1-5)',
                 'ระดับผลการประเมิน (Rating Label)',
-                'สรุปจุดเด่น/บันทึกคำตอบ (Notes & Answers)'
+                'Q1', 'Q2', 'Q3', 'Q4', 'Q5',
+                'สรุปจุดเด่น/บันทึกคำตอบ & ผลวิเคราะห์ AI'
             ]);
 
-            // Table Rows for 11 Competencies
             competenciesData.forEach((comp, index) => {
-                const score = state.scores[comp.id] || '';
-                const ratingText = score ? ratingLabels[score] : 'ยังไม่ประเมิน';
+                const { score } = getCompetencyScore(comp.id);
+                const rounded = Math.round(score);
+                const ratingText = score > 0 ? ratingLabels[rounded] : 'ยังไม่ประเมิน';
+                const qScores = comp.questions.map(q => state.subScores[q.id] || '');
                 
-                // Combine all notes for this competency into a clean readable string
                 const compNotesList = [];
                 comp.questions.forEach((q, qIdx) => {
                     const note = state.notes[q.id];
-                    if (note && note.trim()) {
-                        compNotesList.push(`[Q${qIdx + 1}: ${q.q}] ตอบ: ${note.trim()}`);
+                    const subS = state.subScores[q.id];
+                    const aiF = state.aiFeedback[q.id];
+                    if ((note && note.trim()) || subS || aiF) {
+                        let line = `[Q${qIdx + 1}${subS ? ` (${subS}/5)` : ''}]`;
+                        if (note && note.trim()) line += ` ตอบ: ${note.trim()}`;
+                        if (aiF) line += ` | AI: ${aiF}`;
+                        compNotesList.push(line);
                     }
                 });
                 const combinedNotes = compNotesList.length > 0 ? compNotesList.join('\n') : '-';
@@ -1522,18 +1892,17 @@
                 rows.push([
                     index + 1,
                     `${comp.shortTitle} (${comp.enTitle})`,
-                    score,
+                    score > 0 ? score.toFixed(1) : '',
                     ratingText,
+                    ...qScores,
                     combinedNotes
                 ]);
             });
 
-            // Convert rows to CSV string with UTF-8 BOM
             const csvContent = '\uFEFF' + rows.map(row => row.map(escapeCSV).join(',')).join('\r\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
 
-            // Clean candidate name for filename
             const safeCandidateName = state.candidateName.trim()
                 ? state.candidateName.trim().replace(/[\\/:*?"<>|]/g, '_')
                 : 'Candidate';
@@ -1551,7 +1920,7 @@
         }
 
         // ==========================================
-        // 7. RESET & NOTIFICATIONS
+        // 6. RESET & NOTIFICATIONS
         // ==========================================
         function confirmReset() {
             document.getElementById('reset-modal').classList.remove('hidden');
@@ -1571,6 +1940,8 @@
                 candidateRole: '',
                 interviewerName: '',
                 scores: {},
+                subScores: {},
+                aiFeedback: {},
                 notes: {},
                 pinned: {},
                 openIndicators: {}
@@ -1596,7 +1967,7 @@
             toast.className = `${bgColor} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 max-w-md transform transition-all duration-300 translate-y-2 opacity-0`;
             toast.innerHTML = `
                 <i data-lucide="${type === 'success' ? 'check-circle' : 'info'}" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                <span>${message}</span>
+                <span>${escapeHTML(message)}</span>
             `;
             container.appendChild(toast);
             lucide.createIcons();
