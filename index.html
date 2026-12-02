@@ -1492,7 +1492,7 @@
 โปรดให้คะแนน 1 ถึง 5 พร้อมเหตุผลประกอบสั้นๆ กระชับ เข้าใจง่าย (ไม่เกิน 2-3 ประโยค)`;
 
             // ใช้โมเดล gemini-2.5-flash ซึ่งรองรับแพ็กเกจฟรี (Free Tier) จาก Google AI Studio
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
 
             const payload = {
                 contents: [{ parts: [{ text: userQuery }] }],
